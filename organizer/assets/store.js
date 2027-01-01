@@ -26,6 +26,9 @@ let mem = null;
 function load() { try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) {} return mem || seed(); }
 let db = load();
 function save() { mem = db; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
+/* Readable tournament ID (1001, 1002...). Never reused, even after a delete. */
+function nextNo() { db.lastNo = (db.lastNo || 1000) + 1; return db.lastNo; }
+db.tours.filter(t => !t.no).sort((a, b) => a.start.localeCompare(b.start)).forEach(t => { t.no = nextNo(); });
 save();
 
 const session = {

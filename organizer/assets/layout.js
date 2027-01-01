@@ -58,7 +58,6 @@ const options = (list, v) => list.map(([id, l]) => `<option value="${esc(id)}"${
 const select = (n, l, list, v) => `<div class="form-group"><label class="form-label" for="f-${n}">${l}</label><select id="f-${n}" name="${n}" class="form-input">${options(list, v)}</select></div>`;
 const switchRow = (id, label, on) => `<div class="switch-row"><span class="form-label" id="${id}-label">${label}</span><label class="toggle"><input type="checkbox" id="${id}" name="${id}" aria-labelledby="${id}-label"${on ? ' checked' : ''}><span class="toggle-slider"></span></label></div>`;
 const picture = (src, alt, cls = '') => `<img class="pic ${cls}" src="${esc(src.startsWith('blob:') ? src : url(src))}" alt="${esc(alt)}">`;
-const choice = (n, l, list, v) => `<fieldset class="form-group choice"><legend class="form-label">${l}</legend><div class="choice-row">${list.map(([id, t]) => `<label><input type="radio" name="${n}" value="${id}"${id === v ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>`;
 const form = (body, submit, cancel) => `<form class="card form-page" id="form">${body}<div class="btn-row"><button class="btn btn-primary">${submit}</button><a class="btn btn-secondary" href="${esc(cancel)}">Cancel</a></div></form>`;
 const onForm = fn => { document.getElementById('form').onsubmit = e => { e.preventDefault(); fn(Object.fromEntries(new FormData(e.target)), e.target); }; };
 const onAct = map => document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && map[b.dataset.act]) map[b.dataset.act](b); });

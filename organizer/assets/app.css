@@ -121,3 +121,7 @@ textarea.form-input{display:block;width:100%;line-height:1.6;resize:vertical}
 .rules li::marker{color:var(--text-secondary)}
 .line{line-height:1.9;white-space:nowrap}
 .ext{color:var(--accent-hover);text-decoration:underline;overflow-wrap:anywhere}
+/* results: let the rank list open outside the table */
+.result-form .card,.result-form .table-container{overflow:visible}
+.result-form .cs{width:130px}
+.result-form .cs-btn{padding-top:.5rem;padding-bottom:.5rem}

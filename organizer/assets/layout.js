@@ -79,7 +79,7 @@ function customSelect(sel) {
     <div class="cs-panel" hidden><input type="text" class="form-input cs-search" placeholder="Search" aria-label="Search options" autocomplete="off" aria-controls="${id}-list"><ul class="cs-list" id="${id}-list" role="listbox"></ul></div>`;
   box.append(sel);
   const btn = box.querySelector('button'), panel = box.querySelector('.cs-panel'), find = box.querySelector('input'), list = box.querySelector('ul');
-  const lab = document.querySelector(`label[for="${id}"]`); if (lab) { lab.htmlFor = btn.id; list.setAttribute('aria-label', lab.textContent); }
+  const lab = document.querySelector(`label[for="${id}"]`); if (lab) { lab.htmlFor = btn.id; list.setAttribute('aria-label', lab.textContent); } else if (sel.getAttribute('aria-label')) [btn, list].forEach(x => x.setAttribute('aria-label', sel.getAttribute('aria-label')));
   let at = -1;
   const items = () => [...list.children].filter(li => !li.hidden);
   const sync = () => { btn.firstElementChild.textContent = sel.selectedOptions[0]?.text ?? ''; btn.classList.toggle('cs-none', !sel.value); btn.disabled = sel.disabled; };

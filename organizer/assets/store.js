@@ -7,8 +7,8 @@ const RANK_PTS = '12,9,8,7,6,5,4,3,2,1';
 
 const starterGames = org => {
   const ff = { id: 'g1', org, name: 'Free Fire', on: true };
-  const m = (name, size, slots, maps) => ({ id: 'm' + size, org, game: ff.id, name, size, slots, maps, killPts: 1, rankPts: RANK_PTS, on: true });
-  return { games: [ff], modes: [m('Solo', 1, 48, 'Bermuda, Purgatory'), m('Duo', 2, 24, 'Bermuda, Purgatory'), m('Squad', 4, 12, 'Bermuda, Purgatory, Kalahari')] };
+  const m = (name, size, slots) => ({ id: 'm' + size, org, game: ff.id, name, size, slots, killPts: 1, rankPts: RANK_PTS, on: true });
+  return { games: [ff], modes: [m('Solo', 1, 48), m('Duo', 2, 24), m('Squad', 4, 12)] };
 };
 function seed() {
   const at = h => { const d = new Date(Date.now() + h * 36e5); d.setMinutes(0, 0, 0); return d.toISOString(); };

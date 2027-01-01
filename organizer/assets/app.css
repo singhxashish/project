@@ -70,3 +70,5 @@ dialog h2{font-size:1.25rem;margin-bottom:1rem}
 .back{display:inline-block}
 .list a.rowlink{font-weight:600}
 .list a.rowlink:hover{color:var(--accent-hover)}
+.list tr:has(a.rowlink){cursor:pointer}
+.list tbody tr:has(a.rowlink):hover{background:var(--bg-secondary)}

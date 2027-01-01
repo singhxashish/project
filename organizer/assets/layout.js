@@ -41,7 +41,7 @@ const stat = (label, value) => `<div class="stat-card"><div class="stat-label">$
 const table = (cols, rows) => `<div class="card list"><div class="table-container"><table><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
 const info = rows => `<dl class="card kv gap">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
 const filters = items => `<nav class="filters" aria-label="Filter">${items.map(([path, params, label, on]) => `<a href="${esc(url(path, params))}"${on ? ' class="active" aria-current="page"' : ''}>${label}</a>`).join('')}</nav>`;
-const search = ph => `<input class="form-input gap" type="search" data-search placeholder="${ph}" aria-label="${ph}">`;
+const search = ph => `<input class="form-input gap" type="search" data-search placeholder="${ph}" aria-label="${ph}"><p class="muted gap" id="none" hidden>No results found.</p>`;
 const field = (n, l, v, x = '') => `<div class="form-group"><label class="form-label" for="f-${n}">${l}</label><input id="f-${n}" name="${n}" class="form-input" value="${esc(v)}" ${x}></div>`;
 const options = (list, v) => list.map(([id, l]) => `<option value="${esc(id)}"${id === v ? ' selected' : ''}>${esc(l)}</option>`).join('');
 const select = (n, l, list, v) => `<div class="form-group"><label class="form-label" for="f-${n}">${l}</label><select id="f-${n}" name="${n}" class="form-input">${options(list, v)}</select></div>`;
@@ -80,4 +80,7 @@ function page({ tab, title, sub = '', back, buttons = '', body }) {
 }
 const notFound = (tab, what) => page({ tab, title: `${what} not found`, back: [url(tab + '/index.html'), 'Back to list'], body: empty('It may have been deleted.') });
 document.addEventListener('click', e => { if (e.target.closest('[data-logout]')) { session.clear('organizer'); location.href = url('login.html'); } });
-document.addEventListener('input', e => { if (!e.target.matches('[data-search]')) return; const q = e.target.value.trim().toLowerCase(); document.querySelectorAll('#main tbody tr, #main [data-row]').forEach(r => { r.hidden = !r.textContent.toLowerCase().includes(q); }); });
+document.addEventListener('input', e => { if (!e.target.matches('[data-search]')) return; const q = e.target.value.trim().toLowerCase(); document.querySelectorAll('#main tbody tr, #main [data-row]').forEach(r => { r.hidden = !r.textContent.toLowerCase().includes(q); });
+  const none = document.getElementById('none'); if (none) none.hidden = !!document.querySelector('#main tbody tr:not([hidden])'); });
+/* tapping anywhere on a list row opens it */
+document.addEventListener('click', e => { const a = !e.target.closest('a, button, input') && e.target.closest('.list tr')?.querySelector('a.rowlink'); if (a) a.click(); });

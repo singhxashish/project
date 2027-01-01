@@ -35,5 +35,5 @@ const session = {
 };
 const byId = (list, id) => db[list].find(x => x.id === id);
 const fmt = iso => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-const T_STATUS = { open: ['Upcoming', 'blue'], live: ['Live', 'green'], done: ['Finished', 'orange'] };
+const T_STATUS = { open: ['Upcoming', 'blue'], live: ['Ongoing', 'green'], done: ['Completed', 'orange'] };
 const badge = (t, c) => `<span class="badge badge-${c}">${t}</span>`;

@@ -37,6 +37,8 @@ db.tours.filter(t => !t.no).sort((a, b) => a.start.localeCompare(b.start)).forEa
 
 db.tours[0].fee = 50; // sample paid tournament
 const feeText = t => t.fee ? `₹${t.fee.toLocaleString('en-IN')} per ${byId('modes', t.mode).size > 1 ? 'team' : 'player'}` : 'Free';
+db.modes.find(m => m.id === 'm4').killOn = false; // sample of a mode with kill tokens switched off
+db.tours.filter(t => t.mode === 'm4').forEach(t => { t.killTokens = 0; });
 const byId = (list, id) => db[list].find(x => x.id === id);
 const fmt = iso => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const T_STATUS = { open: ['Upcoming', 'blue'], live: ['Ongoing', 'green'], done: ['Completed', 'orange'], cancelled: ['Cancelled', 'red'] };

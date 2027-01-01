@@ -5,19 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Games</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="../assets/theme.css?v=20270102010852">
-<link rel="stylesheet" href="../assets/app.css?v=20270102010852">
+<link rel="stylesheet" href="../assets/theme.css?v=20270102011212">
+<link rel="stylesheet" href="../assets/app.css?v=20270102011212">
 </head>
 <body>
-<script src="../assets/store.js?v=20270102010852"></script>
-<script src="../assets/theme.js?v=20270102010852"></script>
-<script src="../assets/layout.js?v=20270102010852"></script>
+<script src="../assets/store.js?v=20270102011212"></script>
+<script src="../assets/theme.js?v=20270102011212"></script>
+<script src="../assets/layout.js?v=20270102011212"></script>
 <script>
 const gs = my('games');
 page({ tab: 'games', title: 'Games', sub: 'Games you run tournaments for', buttons: link('games/form.html', {}, 'Add game', 'btn-primary'),
-  body: gs.length ? `<div class="tgrid">${gs.map(g => `<div class="card tcard"><div class="thead"><h3>${esc(g.name)}</h3>${g.on ? badge('Active', 'green') : badge('Off', 'red')}</div>
-    <p class="tmeta">${plural(my('modes').filter(m => m.game === g.id).length, 'mode')}, ${plural(my('tours').filter(t => t.game === g.id).length, 'tournament')}</p>
-    <div class="btn-row">${link('games/form.html', { id: g.id }, 'Edit')}${link('modes/index.html', { game: g.id }, 'See modes')}</div></div>`).join('')}</div>` : empty('No games yet.') });
+  body: gs.length ? '<div class="wide">' + table(['S.No', 'Game', 'Modes', 'Tournaments', 'Status', 'Action'], gs.map((g, i) => [
+    `<span class="num">${i + 1}</span>`, `<strong>${esc(g.name)}</strong>`, `<span class="num">${my('modes').filter(m => m.game === g.id).length}</span>`,
+    `<span class="num">${my('tours').filter(t => t.game === g.id).length}</span>`, g.on ? badge('Active', 'green') : badge('Off', 'red'),
+    `<div class="icons">${iconLink('modes/index.html', { game: g.id }, 'eye', 'See modes')}${iconLink('games/form.html', { id: g.id }, 'pencil', 'Update')}</div>`])) + '</div>' : empty('No games yet.') });
 </script>
 </body>
 </html>

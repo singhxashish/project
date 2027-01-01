@@ -7,7 +7,7 @@ const PLACE_TOKENS = '12,9,8,7,6,5,4,3,2,1';
 
 const starterGames = org => {
   const ff = { id: 'g1', org, name: 'Free Fire', on: true };
-  const m = (name, size, roles = []) => ({ id: 'm' + size, org, game: ff.id, name, size, roles, killOn: true, placeOn: true, rules: 'Join the room 10 minutes before the start time.\nHackers and emulator players will be removed.\nThe organizer\'s decision is final.', on: true });
+  const m = (name, size, roles = []) => ({ id: 'm' + size, org, game: ff.id, name, size, roles, image: `assets/samples/${name.toLowerCase()}.svg`, killOn: true, placeOn: true, rules: 'Join the room 10 minutes before the start time.\nHackers and emulator players will be removed.\nThe organizer\'s decision is final.', on: true });
   return { games: [ff], modes: [m('Solo', 1), m('Duo', 2, ['Leader', 'Rusher']), m('Squad', 4, ['Leader', 'Captain', 'Support', 'Rusher'])] };
 };
 function seed() {

@@ -14,7 +14,7 @@ function seed() {
   const at = h => { const d = new Date(Date.now() + h * 36e5); d.setMinutes(0, 0, 0); return d.toISOString(); };
   const org = 'o1', s = starterGames(org), [solo, duo] = s.modes, g = s.games[0].id;
   const users = Array.from({ length: 8 }, (_, i) => ({ id: 'u' + (i + 1), org, name: 'Demo User ' + (i + 1), uid: '10000000' + (i + 1), on: i !== 7 }));
-  const t = (id, name, mode, h, status, room = '', pass = '') => ({ id, org, name, game: g, mode: mode.id, map: 'Bermuda', slots: mode.slots, start: at(h), status, room, pass });
+  const t = (id, name, mode, h, status, room = '', pass = '') => ({ id, org, name, game: g, mode: mode.id, map: 'Bermuda', slots: mode.slots, start: at(h), status, room, pass, fee: 0 });
   let n = 0;
   const e = (tour, team, users, rank = 0, kills = 0) => ({ id: 'e' + ++n, org, tour, team, users, rank, kills });
   return { orgs: [{ id: org, name: 'Demo Org', owner: 'Demo Organizer' }], ...s, users,
@@ -35,6 +35,8 @@ try { // remove what older demo versions had saved
 function nextNo() { db.lastNo = (db.lastNo || 1000) + 1; return db.lastNo; }
 db.tours.filter(t => !t.no).sort((a, b) => a.start.localeCompare(b.start)).forEach(t => { t.no = nextNo(); });
 
+db.tours[0].fee = 50; // sample paid tournament
+const feeText = t => t.fee ? `₹${t.fee.toLocaleString('en-IN')} per ${byId('modes', t.mode).size > 1 ? 'team' : 'player'}` : 'Free';
 const byId = (list, id) => db[list].find(x => x.id === id);
 const fmt = iso => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const T_STATUS = { open: ['Upcoming', 'blue'], live: ['Ongoing', 'green'], done: ['Completed', 'orange'], cancelled: ['Cancelled', 'red'] };

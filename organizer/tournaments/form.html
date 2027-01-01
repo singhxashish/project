@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tournament form</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="../assets/theme.css?v=20270102005756">
-<link rel="stylesheet" href="../assets/app.css?v=20270102005756">
+<link rel="stylesheet" href="../assets/theme.css?v=20270102010028">
+<link rel="stylesheet" href="../assets/app.css?v=20270102010028">
 </head>
 <body>
-<script src="../assets/store.js?v=20270102005756"></script>
-<script src="../assets/theme.js?v=20270102005756"></script>
-<script src="../assets/layout.js?v=20270102005756"></script>
+<script src="../assets/store.js?v=20270102010028"></script>
+<script src="../assets/theme.js?v=20270102010028"></script>
+<script src="../assets/layout.js?v=20270102010028"></script>
 <script>
 const id = param('id'), t = mine('tours', id);
 const modes = my('modes').filter(m => m.on && mine('games', m.game).on || m.id === t?.mode), games = my('games').filter(g => modes.some(m => m.game === g.id));
@@ -20,15 +20,20 @@ if (id && (!t || t.status === 'cancelled')) t ? go('tournaments/detail.html', { 
   const local = t ? new Date(new Date(t.start) - new Date(t.start).getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : '';
   page({ tab: 'tournaments', title: t ? 'Edit tournament' : 'Create tournament', back: [back, t ? esc(t.name) : 'Tournaments'],
     body: form(field('name', 'Tournament name', t?.name, 'required maxlength="60"') + `<div class="form-2">${select('game', 'Game', games.map(g => [g.id, g.name]), t?.game)}${select('mode', 'Mode', [])}${field('map', 'Map', t?.map, 'required maxlength="30" placeholder="e.g. Bermuda" autocomplete="off"')}${field('slots', 'Teams (slots)', t?.slots, `type="number" required min="${Math.max(2, n)}" max="100"`)}</div>` +
-      field('start', 'Start time', local, 'type="datetime-local" required') + (n ? '<p class="muted gap">Game and mode are fixed because teams are already added.</p>' : ''), t ? 'Save changes' : 'Create tournament', back) });
+      field('start', 'Start time', local, 'type="datetime-local" required') +
+      `<div class="form-2">${choice('feeType', 'Registration fee', [['free', 'Free'], ['paid', 'Paid']], t?.fee ? 'paid' : 'free')}<div id="fee-box">${field('fee', 'Fee amount (₹)', t?.fee || '', 'type="number" inputmode="numeric" required min="1" max="100000" step="1" placeholder="e.g. 50"')}</div></div>` + (n ? '<p class="muted gap">Game and mode are fixed because teams are already added.</p>' : ''), t ? 'Save changes' : 'Create tournament', back) });
   const el = document.getElementById('form').elements;
   const fillSlots = () => { el.slots.value = mine('modes', el.mode.value).slots; };
   const fillMode = first => { el.mode.innerHTML = options(modes.filter(m => m.game === el.game.value).map(m => [m.id, m.name]), first && t?.mode); if (!(first && t)) fillSlots(); };
   el.game.onchange = () => fillMode(); el.mode.onchange = fillSlots; fillMode(true);
   if (n) el.game.disabled = el.mode.disabled = true;
+  const feeBox = document.getElementById('fee-box'), feeLabel = feeBox.querySelector('label');
+  const syncFee = () => { const paid = el.feeType.value === 'paid'; feeBox.hidden = !paid; el.fee.disabled = !paid; feeLabel.textContent = `Fee per ${mine('modes', el.mode.value).size > 1 ? 'team' : 'player'} (₹)`; };
+  el.feeType.forEach(r => r.addEventListener('change', () => { syncFee(); if (el.feeType.value === 'paid') el.fee.focus(); }));
+  el.game.addEventListener('change', syncFee); el.mode.addEventListener('change', syncFee); syncFee();
   onForm(f => {
     const name = f.name.trim(), map = f.map.trim(); if (!name) return toast('Enter a name'); if (!map) return toast('Enter a map');
-    const v = { name, game: el.game.value, mode: el.mode.value, map, slots: +f.slots, start: new Date(f.start).toISOString() }, nid = t ? id : uid();
+    const v = { name, game: el.game.value, mode: el.mode.value, map, slots: +f.slots, start: new Date(f.start).toISOString(), fee: f.feeType === 'paid' ? +f.fee : 0 }, nid = t ? id : uid();
     if (t) Object.assign(t, v); else db.tours.push({ id: nid, no: nextNo(), org: ME, status: 'open', room: '', pass: '', ...v });
     save(); go('tournaments/detail.html', { id: nid }, t ? 'Tournament saved' : 'Tournament created');
   });

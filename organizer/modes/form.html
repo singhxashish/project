@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mode form</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="../assets/theme.css?v=20270102012552">
-<link rel="stylesheet" href="../assets/app.css?v=20270102012552">
+<link rel="stylesheet" href="../assets/theme.css?v=20270102012751">
+<link rel="stylesheet" href="../assets/app.css?v=20270102012751">
 </head>
 <body>
-<script src="../assets/store.js?v=20270102012552"></script>
-<script src="../assets/theme.js?v=20270102012552"></script>
-<script src="../assets/layout.js?v=20270102012552"></script>
+<script src="../assets/store.js?v=20270102012751"></script>
+<script src="../assets/theme.js?v=20270102012751"></script>
+<script src="../assets/layout.js?v=20270102012751"></script>
 <script>
 const id = param('id'), m = mine('modes', id), list = url('modes/index.html');
 if (id && !m) notFound('modes', 'Mode'); else if (!my('games').length) go('games/form.html', {}, 'Add a game first'); else {
@@ -19,9 +19,9 @@ if (id && !m) notFound('modes', 'Mode'); else if (!my('games').length) go('games
     body: form(select('game', 'Game', my('games').map(g => [g.id, g.name]), m?.game ?? param('game')) + field('name', 'Mode name', m?.name, 'required maxlength="40" placeholder="Solo, Duo, Squad"') +
       field('size', 'Players per team', m?.size ?? 4, 'type="number" required min="1" max="10"') +
       `<div class="form-group"><span class="form-label" id="img-label">Image</span><div id="img-view"></div>
-        <input type="file" id="img-file" accept="image/jpeg,image/png,image/webp" hidden>
+        <input type="file" id="img-file" accept="image/jpeg,image/png" hidden>
         <div class="btn-row"><button type="button" class="btn btn-sm btn-secondary" data-act="pickImg" id="img-pick" aria-describedby="img-label"></button><button type="button" class="btn btn-sm btn-danger" data-act="delImg" id="img-del">Remove</button></div>
-        <p class="muted img-note">Shown in every tournament of this mode. JPG, PNG or WebP, 1280 x 720, up to 2 MB.</p></div>` +
+        <p class="muted img-note">JPG or PNG, 1280 x 720, up to 2 MB</p></div>` +
       `<div class="form-group">${switchRow('killOn', 'Tokens per kill', m?.killOn)}</div><div class="form-group">${switchRow('placeOn', 'Placement tokens', m?.placeOn)}</div>` +
       `<div class="form-group">${switchRow('roles-on', 'Player roles', m?.roles.length)}<div id="role-list"></div></div>` +
       textarea('rules', 'Rules', m?.rules, 'maxlength="3000" placeholder="Write one rule per line"') +
@@ -38,7 +38,7 @@ if (id && !m) notFound('modes', 'Mode'); else if (!my('games').length) go('games
   const file = document.getElementById('img-file');
   const drawImg = () => { document.getElementById('img-view').innerHTML = image ? picture(image, 'Mode image') : ''; document.getElementById('img-pick').textContent = image ? 'Change image' : 'Choose image'; document.getElementById('img-del').hidden = !image; };
   file.onchange = () => { const x = file.files[0]; file.value = ''; if (!x) return;
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(x.type)) return toast('Choose a JPG, PNG or WebP image');
+    if (!['image/jpeg', 'image/png'].includes(x.type)) return toast('Choose a JPG or PNG image');
     if (x.size > 2 * 1024 * 1024) return toast('The image must be 2 MB or smaller');
     if (image.startsWith('blob:')) URL.revokeObjectURL(image); image = URL.createObjectURL(x); drawImg(); };
   drawImg();

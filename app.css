@@ -42,3 +42,21 @@ dialog h2{font-size:1.25rem;margin-bottom:1rem}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:992px){.nav-right .theme-toggle,.nav-right .btn-logout{display:none}}
 @media(max-width:480px){.top-nav .brand-sub{display:none}}
+.sec{margin-bottom:1rem}
+[hidden]{display:none!important}
+.tabbar{display:none}
+@media(max-width:992px){
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:90;background:var(--bg-primary);border-top:1px solid var(--border-color);padding-bottom:env(safe-area-inset-bottom)}
+  .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.55rem .25rem;font-size:.75rem;font-weight:500;color:var(--text-secondary)}
+  .tabbar a.active{color:var(--accent-hover)}
+  .tabbar svg{width:22px;height:22px}
+  .app-container{padding-bottom:72px}
+  #toast{bottom:5.5rem}
+}
+.ucard{padding:1rem 1.25rem}
+@media(max-width:600px){
+  .table-container table{min-width:0}
+  .card:has(>.table-container){padding:.5rem}
+  .table-container th,.table-container td{padding:.65rem .5rem}
+  .num-input{width:58px;padding:.4rem}
+}

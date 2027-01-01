@@ -1,78 +1,127 @@
-/* Organizer panel: sees and controls only its own players, tournaments and setup */
+/* Organizer panel: Users, Games, Modes, Tournaments */
 const ME = session.get('organizer');
 if (!byId('orgs', ME)) location.replace('login.html'); else {
 const org = () => byId('orgs', ME);
-const myTours = () => db.tours.filter(t => t.org === ME).sort((a, b) => b.start.localeCompare(a.start));
-const myTour = id => myTours().find(t => t.id === id);
-const regsOf = id => db.regs.filter(r => r.tour === id);
-const myReg = id => { const r = byId('regs', id); return r && myTour(r.tour) ? r : null; };
-const activeCount = () => myTours().filter(t => t.status !== 'done').length;
-const pname = id => esc(byId('players', id)?.name);
-const S = { pending: badge('Pending','orange'), approved: badge('Approved','green'), rejected: badge('Rejected','red') };
-const gate = fn => a => org().status === 'active' ? fn(a) : `<div class="notice"><strong>${org().status === 'pending' ? 'Waiting for admin approval' : 'Your account is blocked'}</strong><p class="muted">${org().status === 'pending' ? 'You can create tournaments once the admin approves your account.' : 'Contact the admin to get it unblocked.'}</p></div>`;
-const newBtn = `<button class="btn btn-primary" data-act="newTour">New tournament</button>`;
-const card = t => { const n = regsOf(t.id).filter(r => r.status === 'approved').length, p = regsOf(t.id).filter(r => r.status === 'pending').length;
-  return `<div class="card tcard"><div class="thead"><h3>${esc(t.name)}</h3>${badge(...T_STATUS[t.status])}</div>
-  <p class="tmeta">${esc(t.game)}, ${esc(t.mode)}, ${esc(t.map)}<br>${fmt(t.start)}</p><p class="tmeta num">${n} of ${t.slots} slots filled${p ? `, ${p} waiting` : ''}</p>
-  <div class="btn-row"><a class="btn btn-sm btn-primary" href="#tournament/${t.id}">Manage</a></div></div>`; };
-const tourForm = (t = {}) => { const o = (v, l) => l.map(x => `<option${x === v ? ' selected' : ''}>${x}</option>`).join('');
-  const local = t.start ? new Date(new Date(t.start) - new Date(t.start).getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : '';
-  return `<div class="form-group"><label class="form-label" for="f1">Tournament name</label><input id="f1" name="name" class="form-input" required maxlength="60" value="${esc(t.name)}"></div>
-  <div class="form-2"><div class="form-group"><label class="form-label" for="f2">Game</label><select id="f2" name="game" class="form-input">${o(t.game, ['Free Fire','BGMI','Other'])}</select></div>
-  <div class="form-group"><label class="form-label" for="f3">Mode</label><select id="f3" name="mode" class="form-input">${o(t.mode, ['Solo','Duo','Squad'])}</select></div>
-  <div class="form-group"><label class="form-label" for="f4">Map</label><input id="f4" name="map" class="form-input" required maxlength="30" value="${esc(t.map || 'Bermuda')}"></div>
-  <div class="form-group"><label class="form-label" for="f5">Slots</label><input id="f5" name="slots" type="number" min="2" max="100" class="form-input" required value="${t.slots || 12}"></div></div>
-  <div class="form-group"><label class="form-label" for="f6">Start time</label><input id="f6" name="start" type="datetime-local" class="form-input" required value="${local}"></div>`; };
-const clean = f => ({ name: f.name.trim(), game: f.game, mode: f.mode, map: f.map.trim(), slots: +f.slots, start: new Date(f.start).toISOString() });
+const my = l => db[l].filter(x => x.org === ME);
+const mine = (l, id) => my(l).find(x => x.id === id);
+const entriesOf = t => my('entries').filter(e => e.tour === t);
+const pts = (m, e) => (e.rank > 0 ? +m.rankPts.split(',')[e.rank - 1] || 0 : 0) + e.kills * m.killPts;
+const onOff = x => x.on ? badge('Active', 'green') : badge('Off', 'red');
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const fld = (n, l, v, x = '') => `<div class="form-group"><label class="form-label" for="f-${n}">${l}</label><input id="f-${n}" name="${n}" class="form-input" value="${esc(v)}" ${x}></div>`;
+const sel = (n, l, opts, v) => `<div class="form-group"><label class="form-label" for="f-${n}">${l}</label><select id="f-${n}" name="${n}" class="form-input">${opts.map(([id, t]) => `<option value="${esc(id)}"${id === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`;
+const primary = (a, l) => `<button class="btn btn-primary" data-act="${a}">${l}</button>`;
+const search = (ph, n) => n > 5 ? `<input class="form-input gap" type="search" data-search placeholder="${ph}" aria-label="${ph}">` : '';
+const confirmDel = (what, note, fn) => dialog(`Delete ${esc(what)}?`, `<p class="muted gap">${note}</p>`, 'Delete', fn);
+const drop = (l, id) => { db[l] = db[l].filter(x => !(x.org === ME && x.id === id)); };
 
+/* ---- forms ---- */
+function userForm(u) {
+  dialog(u ? 'Edit user' : 'Add user', fld('name', 'Name', u?.name, 'required maxlength="40"') + fld('uid', 'Game UID', u?.uid, 'required inputmode="numeric" pattern="[0-9]{5,15}" title="5 to 15 digits"'), u ? 'Save changes' : 'Add user', f => {
+    const name = f.name.trim(); if (!name) return false;
+    if (my('users').some(x => x.uid === f.uid && x.id !== u?.id)) { toast('A user with this UID already exists'); return false; }
+    if (u) Object.assign(u, { name, uid: f.uid }); else db.users.push({ id: uid(), org: ME, name, uid: f.uid, on: true });
+    refresh(u ? 'User saved' : 'User added'); });
+}
+function gameForm(g) {
+  dialog(g ? 'Edit game' : 'Add game', fld('name', 'Game name', g?.name, 'required maxlength="40"'), g ? 'Save changes' : 'Add game', f => {
+    const name = f.name.trim(); if (!name) return false;
+    if (my('games').some(x => x.name.toLowerCase() === name.toLowerCase() && x.id !== g?.id)) { toast('This game already exists'); return false; }
+    if (g) g.name = name; else db.games.push({ id: uid(), org: ME, name, on: true });
+    refresh(g ? 'Game saved' : 'Game added. Now add its modes.'); });
+}
+function modeForm(m) {
+  if (!my('games').length) return toast('Add a game first');
+  dialog(m ? 'Edit mode' : 'Add mode', sel('game', 'Game', my('games').map(g => [g.id, g.name]), m?.game) + fld('name', 'Mode name', m?.name, 'required maxlength="40" placeholder="Solo, Duo, Squad, Clash Squad"') +
+    `<div class="form-2">${fld('size', 'Players per team', m?.size ?? 4, 'type="number" required min="1" max="10"')}${fld('slots', 'Teams (slots)', m?.slots ?? 12, 'type="number" required min="2" max="100"')}</div>` +
+    fld('maps', 'Maps, separated by commas', m?.maps ?? 'Bermuda', 'required maxlength="200"') +
+    `<div class="form-2">${fld('killPts', 'Points per kill', m?.killPts ?? 1, 'type="number" required min="0" max="50"')}${fld('rankPts', 'Rank points (1st, 2nd...)', m?.rankPts ?? RANK_PTS, 'required pattern="[0-9]+(\\s*,\\s*[0-9]+)*" title="Numbers separated by commas"')}</div>`, m ? 'Save changes' : 'Add mode', f => {
+    const name = f.name.trim(), maps = f.maps.split(',').map(x => x.trim()).filter(Boolean).join(', '); if (!name || !maps) return false;
+    if (m && (f.game !== m.game || +f.size !== m.size) && my('tours').some(t => t.mode === m.id)) { toast('Game and team size cannot change while tournaments use this mode'); return false; }
+    const v = { game: f.game, name, size: +f.size, slots: +f.slots, maps, killPts: +f.killPts, rankPts: f.rankPts.replace(/\s/g, '') };
+    if (m) Object.assign(m, v); else db.modes.push({ id: uid(), org: ME, on: true, ...v });
+    refresh(m ? 'Mode saved' : 'Mode added'); });
+}
+function tourForm(t) {
+  const modes = my('modes').filter(m => m.on && mine('games', m.game)?.on || m.id === t?.mode);
+  const games = my('games').filter(g => modes.some(m => m.game === g.id));
+  if (!games.length) return toast('Add a game and a mode first');
+  const local = t ? new Date(new Date(t.start) - new Date(t.start).getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : '';
+  const locked = t && entriesOf(t.id).length; // teams already added: game and mode stay fixed
+  const g0 = t?.game ?? games[0].id;
+  dialog(t ? 'Edit tournament' : 'Create tournament', fld('name', 'Tournament name', t?.name, 'required maxlength="60"') + `<div class="form-2">${sel('game', 'Game', games.map(g => [g.id, g.name]), g0)}${sel('mode', 'Mode', [], '')}${sel('map', 'Map', [], '')}${fld('slots', 'Teams (slots)', t?.slots, 'type="number" required min="2" max="100"')}</div>` + fld('start', 'Date and time', local, 'type="datetime-local" required') + (locked ? '<p class="muted gap">Game and mode are fixed because teams are already added.</p>' : ''), t ? 'Save changes' : 'Create tournament', f => {
+    const name = f.name.trim(); if (!name) return false;
+    if (t && +f.slots < entriesOf(t.id).length) { toast('Slots cannot be fewer than the teams already added'); return false; }
+    const v = { name, game: G.value, mode: M.value, map: f.map, slots: +f.slots, start: new Date(f.start).toISOString() };
+    if (t) { Object.assign(t, v); refresh('Tournament saved'); }
+    else { const id = uid(); db.tours.push({ id, org: ME, status: 'open', room: '', pass: '', ...v }); save(); location.hash = 'tournament/' + id; toast('Tournament created'); } });
+  const q = n => document.querySelector(`#dlg [name=${n}]`), G = q('game'), M = q('mode'), P = q('map'), S = q('slots');
+  const fill = (el, list, v) => { el.innerHTML = list.map(([id, l]) => `<option value="${esc(id)}"${id === v ? ' selected' : ''}>${esc(l)}</option>`).join(''); };
+  const onMode = first => { const m = mine('modes', M.value), maps = m.maps.split(', '); if (first && t && !maps.includes(t.map)) maps.unshift(t.map); fill(P, maps.map(x => [x, x]), first && t?.map); if (!(first && t)) S.value = m.slots; };
+  const onGame = first => { fill(M, modes.filter(m => m.game === G.value).map(m => [m.id, m.name]), first && t?.mode); onMode(first); };
+  G.onchange = () => onGame(); M.onchange = () => onMode(); onGame(true);
+  if (locked) G.disabled = M.disabled = true;
+}
+function entryForm(t, e) {
+  const m = mine('modes', t.mode), taken = new Set(entriesOf(t.id).filter(x => x !== e).flatMap(x => x.users));
+  if (!e && entriesOf(t.id).length >= t.slots) return toast('All slots are full');
+  const free = my('users').filter(u => e?.users.includes(u.id) || u.on && !taken.has(u.id));
+  if (!free.length) return toast('No free users. Add one in the Users tab.');
+  const opts = [['', 'Choose user'], ...free.map(u => [u.id, `${u.name} (${u.uid})`])];
+  dialog(m.size > 1 ? (e ? 'Edit team' : 'Add team') : (e ? 'Change player' : 'Add player'), (m.size > 1 ? fld('team', 'Team name', e?.team, 'required maxlength="30"') : '') + Array.from({ length: m.size }, (_, i) => sel('p' + i, m.size > 1 ? `Player ${i + 1}` : 'Player', opts, e?.users[i] ?? '')).join(''), e ? 'Save changes' : 'Add', f => {
+    const us = Array.from({ length: m.size }, (_, i) => f['p' + i]).filter(Boolean);
+    if (!us.length) { toast('Choose at least one user'); return false; }
+    if (new Set(us).size < us.length) { toast('The same user is chosen twice'); return false; }
+    const v = { team: (f.team || '').trim(), users: us };
+    if (e) Object.assign(e, v); else db.entries.push({ id: uid(), org: ME, tour: t.id, rank: 0, kills: 0, ...v });
+    refresh(e ? 'Saved' : 'Added'); });
+}
+
+/* ---- views ---- */
+const tCard = t => `<div class="card tcard" data-row><div class="thead"><h3>${esc(t.name)}</h3>${badge(...T_STATUS[t.status])}</div>
+  <p class="tmeta">${esc(mine('games', t.game).name)}, ${esc(mine('modes', t.mode).name)}, ${esc(t.map)}<br>${fmt(t.start)}</p><p class="tmeta num">${entriesOf(t.id).length} of ${t.slots} slots filled</p>
+  <div class="btn-row"><a class="btn btn-sm btn-primary" href="#tournament/${t.id}">Manage</a>${act('editTour', t.id, 'Edit')}</div></div>`;
 startPanel({
   role: 'organizer', exit: 'login.html', label: 'Organizer', userName: () => org().name,
-  nav: [['dashboard','Dashboard','home'],['tournaments','Tournaments','cup'],['players','Players','users'],['leaderboard','Leaderboard','chart'],['setup','Setup','gear']],
+  nav: [['users', 'Users', 'users'], ['games', 'Games', 'pad'], ['modes', 'Modes', 'gear'], ['tournaments', 'Tournaments', 'cup']],
+  parent: { tournament: 'tournaments' },
   views: {
-    dashboard: gate(() => { const ts = myTours(), pend = db.regs.filter(r => r.status === 'pending' && myTour(r.tour));
-      return head(esc(org().name), `Players join you with code <span class="code">${esc(org().code)}</span>`, newBtn) +
-      `<div class="stats-grid">${stat('Live now', ts.filter(t => t.status === 'live').length)}${stat('Registration open', ts.filter(t => t.status === 'open').length)}${stat('Players', db.members.filter(m => m.org === ME && m.status === 'active').length)}${stat('Waiting for approval', pend.length)}</div>
-      <h2 class="card-title gap">Waiting for your approval</h2>` + (pend.length ? table(['Player','Team','Tournament',''], pend.map(r => [pname(r.player), esc(r.team) || '-', esc(myTour(r.tour).name), `<div class="btn-row">${act('approve', r.id, 'Approve', 'btn-primary')}${act('reject', r.id, 'Reject')}</div>`])) : empty('No pending registrations.')); }),
-    tournaments: gate(() => head('Tournaments', `<span class="num">${activeCount()} of ${org().maxT}</span> active tournaments used`, newBtn) + (myTours().length ? `<div class="tgrid">${myTours().map(card).join('')}</div>` : empty('No tournaments yet.', newBtn))),
-    tournament: gate(id => { const t = myTour(id); if (!t) return empty('Tournament not found.'); const rs = regsOf(id);
-      const next = { open: act('goLive', id, 'Start match', 'btn-primary'), live: act('finish', id, 'Finish match', 'btn-primary'), done: '' }[t.status];
-      const scoring = t.status !== 'open';
-      return `<a class="back" href="#tournaments">Back to tournaments</a>` + head(esc(t.name), `${esc(t.game)}, ${esc(t.mode)}, ${esc(t.map)}, ${fmt(t.start)}`, next + act('editTour', id, 'Edit') + act('delTour', id, 'Delete', 'btn-danger')) +
-      (t.status === 'done' ? '' : `<form class="card gap" data-form="room" data-id="${id}"><h3 class="card-title">Room details</h3><p class="muted gap">${t.released ? 'Approved players can see these details.' : 'Hidden from players until you share them.'}</p>
-      <div class="form-2"><div class="form-group"><label class="form-label" for="r1">Room ID</label><input id="r1" name="room" class="form-input" required maxlength="30" value="${esc(t.room)}"></div><div class="form-group"><label class="form-label" for="r2">Room password</label><input id="r2" name="pass" class="form-input" maxlength="30" autocomplete="off" value="${esc(t.pass)}"></div></div>
-      <div class="btn-row"><button class="btn btn-primary">${t.released ? 'Update' : 'Share with players'}</button>${t.released ? `<button type="button" class="btn btn-secondary" data-act="hideRoom" data-id="${id}">Hide</button>` : ''}</div></form>`) +
-      `<h2 class="card-title gap">Registrations and results</h2>` +
-      (rs.length ? table(['Player','Team','Status', ...(scoring ? ['Rank','Kills','Points'] : ['Action'])], rs.map(r => { const ok = r.status === 'approved';
-        return [pname(r.player), esc(r.team) || '-', S[r.status], ...(scoring ? (ok ? [`<input class="form-input num-input" type="number" min="0" max="${t.slots}" aria-label="Rank" data-score="rank" data-id="${r.id}" value="${r.rank || ''}">`, `<input class="form-input num-input" type="number" min="0" max="99" aria-label="Kills" data-score="kills" data-id="${r.id}" value="${r.kills}">`, `<span class="num">${pointsOf(org(), r)}</span>`] : ['-','-','-']) : [`<div class="btn-row">${ok ? '' : act('approve', r.id, 'Approve', 'btn-primary')}${r.status === 'rejected' ? '' : act('reject', r.id, 'Reject')}</div>`])]; })) : empty('No registrations yet.')); }),
-    players: gate(() => { const ms = db.members.filter(m => m.org === ME);
-      return head('Players', `New players join with code <span class="code">${esc(org().code)}</span>`) + (ms.length ? table(['Name','Game UID','Status',''], ms.map(m => [pname(m.player), esc(byId('players', m.player).uid), m.status === 'active' ? badge('Active','green') : badge('Blocked','red'), m.status === 'active' ? act('blockP', m.player, 'Block', 'btn-danger') : act('unblockP', m.player, 'Unblock')])) : empty('No players yet. Share your join code.')); }),
-    leaderboard: gate(() => { const sum = {}; myTours().filter(t => t.status === 'done').forEach(t => regsOf(t.id).filter(r => r.status === 'approved').forEach(r => { const s = sum[r.player] ||= { m: 0, k: 0, p: 0 }; s.m++; s.k += r.kills; s.p += pointsOf(org(), r); }));
-      const rows = Object.entries(sum).sort((a, b) => b[1].p - a[1].p || b[1].k - a[1].k);
-      return head('Leaderboard', 'Total points from all finished matches') + (rows.length ? table(['#','Player','Matches','Kills','Points'], rows.map(([p, s], i) => [i + 1, pname(p), s.m, s.k, `<strong>${s.p}</strong>`])) : empty('The leaderboard appears after your first finished match.')); }),
-    setup: gate(() => { const o = org(); return head('Setup', 'These settings apply only to your organization') + `<form class="card" data-form="setup">
-      <div class="form-group"><label class="form-label" for="s1">Organization name</label><input id="s1" name="name" class="form-input" required maxlength="40" value="${esc(o.name)}"></div>
-      <div class="form-group"><label class="form-label" for="s2">About</label><textarea id="s2" name="about" class="form-input" maxlength="300">${esc(o.about)}</textarea></div>
-      <div class="form-2"><div class="form-group"><label class="form-label" for="s3">Points per kill</label><input id="s3" name="killPts" type="number" min="0" max="20" class="form-input" required value="${o.killPts}"></div>
-      <div class="form-group"><label class="form-label" for="s4">Rank points (1st, 2nd, 3rd...)</label><input id="s4" name="places" class="form-input" required pattern="[0-9]+(\\s*,\\s*[0-9]+)*" title="Numbers separated by commas" value="${esc(o.places)}"></div></div>
-      <div class="settings-row gap"><div class="settings-row-info"><div class="settings-row-label">Auto-approve registrations</div><div class="settings-row-desc">Players get a slot without waiting for you</div></div><label class="toggle"><input type="checkbox" name="autoApprove" aria-label="Auto-approve registrations"${o.autoApprove ? ' checked' : ''}><span class="toggle-slider"></span></label></div>
-      <div class="btn-row"><button class="btn btn-primary">Save setup</button><button type="button" class="btn btn-secondary" data-act="newCode">Change join code</button></div></form>`; })
+    users: () => { const us = my('users'); return head('Users', plural(us.length, 'user'), primary('addUser', 'Add user')) + (us.length ? search('Search by name or UID', us.length) + `<div class="tgrid">${us.map(u => `<div class="card tcard ucard" data-row><div class="thead"><div><h3>${esc(u.name)}</h3><p class="tmeta num">UID ${esc(u.uid)}</p></div>${u.on ? badge('Active', 'green') : badge('Blocked', 'red')}</div><div class="btn-row">${act('editUser', u.id, 'Edit')}${act('togUser', u.id, u.on ? 'Block' : 'Unblock')}${act('delUser', u.id, 'Delete', 'btn-danger')}</div></div>`).join('')}</div>`) : empty('No users yet.')); },
+    games: () => { const gs = my('games'); return head('Games', 'Games you run tournaments for', primary('addGame', 'Add game')) + (gs.length ? `<div class="tgrid">${gs.map(g => `<div class="card tcard"><div class="thead"><h3>${esc(g.name)}</h3>${onOff(g)}</div><p class="tmeta">${plural(my('modes').filter(m => m.game === g.id).length, 'mode')}, ${plural(my('tours').filter(t => t.game === g.id).length, 'tournament')}</p><div class="btn-row">${act('editGame', g.id, 'Edit')}${act('togGame', g.id, g.on ? 'Turn off' : 'Turn on')}${act('delGame', g.id, 'Delete', 'btn-danger')}</div></div>`).join('')}</div>` : empty('No games yet.')); },
+    modes: () => { const ms = my('modes'); return head('Modes', 'Team size, slots, maps and points for each game', primary('addMode', 'Add mode')) + (ms.length ? my('games').map(g => { const l = ms.filter(m => m.game === g.id); return l.length ? `<h2 class="card-title sec">${esc(g.name)}</h2><div class="tgrid gap">${l.map(m => `<div class="card tcard"><div class="thead"><h3>${esc(m.name)}</h3>${onOff(m)}</div><p class="tmeta">${plural(m.size, 'player')} per team, ${m.slots} slots<br>Maps: ${esc(m.maps)}<br>Kill: ${m.killPts} points<br>Rank: ${esc(m.rankPts.replace(/,/g, ', '))}</p><div class="btn-row">${act('editMode', m.id, 'Edit')}${act('togMode', m.id, m.on ? 'Turn off' : 'Turn on')}${act('delMode', m.id, 'Delete', 'btn-danger')}</div></div>`).join('')}</div>` : ''; }).join('') : empty('No modes yet.')); },
+    tournaments: () => { const ts = my('tours').sort((a, b) => b.start.localeCompare(a.start)); return head('Tournaments', plural(ts.length, 'tournament'), primary('addTour', 'Create tournament')) + (ts.length ? search('Search tournaments', ts.length) + [['live', 'Live now'], ['open', 'Upcoming'], ['done', 'Finished']].map(([s, l]) => { const x = ts.filter(t => t.status === s); return x.length ? `<h2 class="card-title sec">${l}</h2><div class="tgrid gap">${x.map(tCard).join('')}</div>` : ''; }).join('') : empty('No tournaments yet.')); },
+    tournament: id => { const t = mine('tours', id); if (!t) return empty('Tournament not found.'); const m = mine('modes', t.mode), es = entriesOf(id), team = m.size > 1, score = t.status !== 'open';
+      if (t.status === 'done') es.sort((a, b) => pts(m, b) - pts(m, a) || b.kills - a.kills);
+      const next = { open: act('live', id, 'Start match', 'btn-primary'), live: act('done', id, 'Finish match', 'btn-primary'), done: '' }[t.status];
+      const names = e => e.users.map(u => esc(mine('users', u).name)).join(', ');
+      return `<a class="back" href="#tournaments">Back to tournaments</a><div class="sec">${badge(...T_STATUS[t.status])}</div>` + head(esc(t.name), `${esc(mine('games', t.game).name)}, ${esc(m.name)}, ${esc(t.map)}, ${fmt(t.start)}`, next + act('editTour', id, 'Edit') + act('delTour', id, 'Delete', 'btn-danger')) +
+      (t.status === 'done' ? '' : `<form class="card gap" data-form="room" data-id="${id}"><h2 class="card-title gap">Room details</h2><div class="form-2">${fld('room', 'Room ID', t.room, 'maxlength="30"')}${fld('pass', 'Room password', t.pass, 'maxlength="30" autocomplete="off"')}</div><div class="btn-row"><button class="btn btn-primary">Save</button>${t.room ? `<button type="button" class="btn btn-secondary" data-act="copyRoom" data-id="${id}">Copy for players</button>` : ''}</div></form>`) +
+      `<div class="head-row"><h2 class="card-title">${team ? 'Teams' : 'Players'} <span class="muted num">${es.length} of ${t.slots}</span></h2>${t.status === 'done' ? '' : act('addEntry', id, team ? 'Add team' : 'Add player', 'btn-primary')}</div>` +
+      (es.length ? table([...(team ? ['Team'] : []), team ? 'Players' : 'Player', ...(score ? ['Rank', 'Kills', 'Points'] : ['']) ], es.map(e => [...(team ? [`<strong>${esc(e.team)}</strong>`] : []), names(e), ...(score ? [`<input class="form-input num-input" type="number" min="0" max="${t.slots}" aria-label="Rank" data-score="rank" data-id="${e.id}" value="${e.rank || ''}">`, `<input class="form-input num-input" type="number" min="0" max="99" aria-label="Kills" data-score="kills" data-id="${e.id}" value="${e.kills}">`, `<span class="num">${pts(m, e)}</span>`] : [`<div class="btn-row">${act('editEntry', e.id, 'Edit')}${act('delEntry', e.id, 'Remove')}</div>`])])) : empty(team ? 'No teams added yet.' : 'No players added yet.')); }
   },
   actions: {
-    newTour() { if (activeCount() >= org().maxT) return toast('Your limit is full. Ask the admin to increase it.');
-      dialog('New tournament', tourForm(), 'Create tournament', f => { const id = uid(); db.tours.push({ id, org: ME, status: 'open', room: '', pass: '', released: false, ...clean(f) }); save(); location.hash = 'tournament/' + id; toast('Tournament created'); }); },
-    editTour(id) { const t = myTour(id); dialog('Edit tournament', tourForm(t), 'Save changes', f => { Object.assign(t, clean(f)); refresh('Changes saved'); }); },
-    delTour(id) { dialog('Delete this tournament?', '<p class="muted gap">Its registrations and results will also be deleted. This cannot be undone.</p>', 'Delete', () => { if (!myTour(id)) return; db.tours = db.tours.filter(t => t.id !== id); db.regs = db.regs.filter(r => r.tour !== id); save(); location.hash = 'tournaments'; toast('Tournament deleted'); }); },
-    goLive(id) { myTour(id).status = 'live'; refresh('Match started'); },
-    finish(id) { myTour(id).status = 'done'; refresh('Match finished. Results are on the leaderboard.'); },
-    room(id, f) { const t = myTour(id); t.room = f.room.value.trim(); t.pass = f.pass.value.trim(); t.released = true; refresh('Room details shared'); },
-    hideRoom(id) { myTour(id).released = false; refresh('Room details hidden'); },
-    approve(id) { const r = myReg(id); if (!r) return; const t = myTour(r.tour); if (regsOf(t.id).filter(x => x.status === 'approved').length >= t.slots) return toast('All slots are full'); r.status = 'approved'; refresh('Approved'); },
-    reject(id) { const r = myReg(id); if (r) { r.status = 'rejected'; refresh('Rejected'); } },
-    blockP(p) { db.members.find(m => m.org === ME && m.player === p).status = 'blocked'; refresh('Player blocked'); },
-    unblockP(p) { db.members.find(m => m.org === ME && m.player === p).status = 'active'; refresh('Player unblocked'); },
-    newCode() { dialog('Change join code?', '<p class="muted gap">The old code will stop working. Current players stay with you.</p>', 'Change code', () => { org().code = newCode(); refresh('New code: ' + org().code); }); },
-    setup(_, f) { Object.assign(org(), { name: f.name.value.trim() || org().name, about: f.about.value.trim(), killPts: +f.killPts.value, places: f.places.value.replace(/\s/g, ''), autoApprove: f.autoApprove.checked }); document.querySelector('.user-name').textContent = org().name; refresh('Setup saved'); }
+    addUser: () => userForm(), editUser: id => userForm(mine('users', id)),
+    togUser(id) { const u = mine('users', id); u.on = !u.on; refresh(u.on ? 'User unblocked' : 'User blocked'); },
+    delUser(id) { if (my('entries').some(e => e.users.includes(id))) return toast('This user is in a tournament. Block them instead.'); confirmDel(mine('users', id).name, 'This cannot be undone.', () => { drop('users', id); refresh('User deleted'); }); },
+    addGame: () => gameForm(), editGame: id => gameForm(mine('games', id)),
+    togGame(id) { const g = mine('games', id); g.on = !g.on; refresh(g.on ? 'Game is on' : 'Game is off'); },
+    delGame(id) { if (my('tours').some(t => t.game === id)) return toast('Tournaments use this game. Turn it off instead.'); confirmDel(mine('games', id).name, 'Its modes will also be deleted. This cannot be undone.', () => { my('modes').filter(m => m.game === id).forEach(m => drop('modes', m.id)); drop('games', id); refresh('Game deleted'); }); },
+    addMode: () => modeForm(), editMode: id => modeForm(mine('modes', id)),
+    togMode(id) { const m = mine('modes', id); m.on = !m.on; refresh(m.on ? 'Mode is on' : 'Mode is off'); },
+    delMode(id) { if (my('tours').some(t => t.mode === id)) return toast('Tournaments use this mode. Turn it off instead.'); confirmDel(mine('modes', id).name, 'This cannot be undone.', () => { drop('modes', id); refresh('Mode deleted'); }); },
+    addTour: () => tourForm(), editTour: id => tourForm(mine('tours', id)),
+    delTour(id) { confirmDel(mine('tours', id).name, 'Its teams and results will also be deleted. This cannot be undone.', () => { entriesOf(id).forEach(e => drop('entries', e.id)); drop('tours', id); save(); location.hash = 'tournaments'; toast('Tournament deleted'); }); },
+    live(id) { if (!entriesOf(id).length) return toast('Add at least one entry first'); mine('tours', id).status = 'live'; refresh('Match started'); },
+    done(id) { mine('tours', id).status = 'done'; refresh('Match finished'); },
+    room(id, f) { Object.assign(mine('tours', id), { room: f.elements.room.value.trim(), pass: f.elements.pass.value.trim() }); refresh('Room details saved'); },
+    copyRoom(id) { const t = mine('tours', id); navigator.clipboard.writeText(`${t.name}\n${fmt(t.start)}\nRoom ID: ${t.room}\nPassword: ${t.pass || 'None'}`).then(() => toast('Copied. Paste it in your group.'), () => toast('Could not copy')); },
+    addEntry: id => entryForm(mine('tours', id)),
+    editEntry(id) { const e = mine('entries', id); entryForm(mine('tours', e.tour), e); },
+    delEntry(id) { drop('entries', id); refresh('Removed'); }
   }
 });
-document.addEventListener('change', e => { const k = e.target.dataset?.score; if (!k) return; const r = myReg(e.target.dataset.id); if (!r) return; r[k] = Math.max(0, Math.floor(+e.target.value || 0)); save(); e.target.closest('tr').lastElementChild.innerHTML = `<span class="num">${pointsOf(org(), r)}</span>`; toast('Result saved'); });
+document.addEventListener('change', ev => { const k = ev.target.dataset?.score, e = k && mine('entries', ev.target.dataset.id); if (!e) return;
+  e[k] = Math.max(0, Math.floor(+ev.target.value || 0)); save(); ev.target.closest('tr').lastElementChild.innerHTML = `<span class="num">${pts(mine('modes', mine('tours', e.tour).mode), e)}</span>`; toast('Result saved'); });
+document.addEventListener('input', ev => { if (!ev.target.matches('[data-search]')) return; const q = ev.target.value.trim().toLowerCase();
+  document.querySelectorAll('#main tbody tr, #main [data-row]').forEach(r => { r.hidden = !r.textContent.toLowerCase().includes(q); }); });
 }

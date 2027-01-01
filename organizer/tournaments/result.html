@@ -5,30 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Results</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="../assets/theme.css?v=20270102014903">
-<link rel="stylesheet" href="../assets/app.css?v=20270102014903">
+<link rel="stylesheet" href="../assets/theme.css?v=20270102015101">
+<link rel="stylesheet" href="../assets/app.css?v=20270102015101">
 </head>
 <body>
-<script src="../assets/store.js?v=20270102014903"></script>
-<script src="../assets/theme.js?v=20270102014903"></script>
-<script src="../assets/layout.js?v=20270102014903"></script>
+<script src="../assets/store.js?v=20270102015101"></script>
+<script src="../assets/theme.js?v=20270102015101"></script>
+<script src="../assets/layout.js?v=20270102015101"></script>
 <script>
 const id = param('id'), t = mine('tours', id);
 if (!t) notFound('tournaments', 'Tournament'); else if (t.status === 'cancelled') go('tournaments/detail.html', { id }, 'This tournament is cancelled'); else {
   const m = mine('modes', t.mode), team = m.size > 1, done = t.status === 'done', edit = t.status === 'live' || (done && param('edit')), back = [url('tournaments/detail.html', { id }), esc(t.name)], es = entriesOf(id);
+  const ph = team ? 'Search player or team' : 'Search player';
   const who = e => team ? `<strong>${esc(e.team)}</strong><br><span class="muted">${namesOf(e)}</span>` : `<strong>${namesOf(e)}</strong>`;
   if (t.status === 'open') page({ tab: 'tournaments', title: 'Results', back, body: empty('Add room details before entering results.') });
   else if (!edit) {
     es.sort((a, b) => tokensOf(t, b) - tokensOf(t, a) || (a.rank || 999) - (b.rank || 999) || b.kills - a.kills);
-    page({ tab: 'tournaments', title: 'Results', sub: hasTokens(t) ? 'Most tokens first' : 'Best rank first', back, buttons: link('tournaments/result.html', { id, edit: 1 }, 'Edit results'), body: table([team ? 'Team' : 'Player', 'Rank', 'Kills', ...(hasTokens(t) ? ['Tokens'] : [])], es.map(e => [who(e), e.rank || '-', e.kills, ...(hasTokens(t) ? [`<strong class="num">${tokensOf(t, e)}</strong>`] : [])])) });
+    page({ tab: 'tournaments', title: 'Results', sub: hasTokens(t) ? 'Most tokens first' : 'Best rank first', back, buttons: link('tournaments/result.html', { id, edit: 1 }, 'Edit results'), body: search(ph) + table([team ? 'Team' : 'Player', 'Rank', 'Kills', ...(hasTokens(t) ? ['Tokens'] : [])], es.map(e => [who(e), e.rank || '-', e.kills, ...(hasTokens(t) ? [`<strong class="num">${tokensOf(t, e)}</strong>`] : [])])) });
   } else {
     const inp = (e, k, max) => `<input class="form-input num-input" type="number" min="0" max="${max}" name="${k}-${e.id}" aria-label="${k} for ${esc(team ? e.team : 'player')}" value="${e[k] || ''}">`;
     page({ tab: 'tournaments', title: done ? 'Edit results' : 'Enter results', sub: hasTokens(t) ? 'Tokens are counted when you save' : '', back,
-      body: `<form id="form" class="result-form">${table([team ? 'Team' : 'Player', 'Rank', 'Kills'], es.map(e => [who(e), `<select id="rank-${e.id}" name="rank-${e.id}" aria-label="Rank for ${esc(team ? e.team : mine('users', e.users[0]).name)}"></select>`, inp(e, 'kills', 99)]))}<div class="btn-row" style="margin-top:1rem"><button class="btn btn-primary">${done ? 'Save results' : 'Save and complete'}</button>${done ? '' : '<button type="button" class="btn btn-secondary" data-act="draft">Save for now</button>'}</div></form>` });
+      body: search(ph) + `<form id="form" class="result-form">${table([team ? 'Team' : 'Player', 'Rank', 'Kills'], es.map(e => [who(e), `<select id="rank-${e.id}" name="rank-${e.id}" aria-label="Rank for ${esc(team ? e.team : mine('users', e.users[0]).name)}"></select>`, inp(e, 'kills', 99)]))}<div class="btn-row" style="margin-top:1rem"><button class="btn btn-primary">${done ? 'Save results' : 'Save and complete'}</button>${done ? '' : '<button type="button" class="btn btn-secondary" data-act="draft">Save for now</button>'}</div></form>` });
     // each rank can be given once: a rank picked in one row leaves the other lists
     const ranks = es.map(e => document.getElementById('rank-' + e.id)), last = Math.max(es.length, ...es.map(e => e.rank));
     const drawRanks = now => { const v = now ?? ranks.map(s => s.value); ranks.forEach((s, i) => { s.innerHTML = options([['', 'No rank'], ...Array.from({ length: last }, (_, n) => String(n + 1)).filter(n => n === v[i] || !v.includes(n)).map(n => [n, n])], v[i]); }); };
     drawRanks(es.map(e => String(e.rank || ''))); ranks.forEach(s => s.addEventListener('change', () => drawRanks()));
+    // a wrong value in a row hidden by search must become visible again
+    document.getElementById('form').addEventListener('invalid', () => { const q = document.querySelector('[data-search]'); if (q.value) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); } }, true);
     const store = f => { const r = es.map(e => +f['rank-' + e.id] || 0).filter(Boolean); if (new Set(r).size < r.length) { toast('Two entries have the same rank'); return false; } es.forEach(e => { e.rank = Math.floor(+f['rank-' + e.id] || 0); e.kills = Math.floor(+f['kills-' + e.id] || 0); }); return true; };
     onForm(f => { if (!store(f)) return; t.status = 'done'; save(); go('tournaments/result.html', { id }, 'Results saved'); });
     onAct({ draft() { const el = document.getElementById('form'); if (el.reportValidity() && store(Object.fromEntries(new FormData(el)))) { save(); toast('Saved'); } } });

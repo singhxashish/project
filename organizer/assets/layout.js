@@ -134,7 +134,9 @@ function page({ tab, title, sub = '', back, buttons = '', body }) {
 }
 const notFound = (tab, what) => page({ tab, title: `${what} not found`, back: [url(tab + '/index.html'), 'Back to list'], body: empty('It may have been deleted.') });
 document.addEventListener('click', e => { if (e.target.closest('[data-logout]')) { location.href = url('login.html'); } });
-document.addEventListener('input', e => { if (!e.target.matches('[data-search]')) return; const q = e.target.value.trim().toLowerCase(); document.querySelectorAll('#main tbody tr, #main [data-row]').forEach(r => { r.hidden = !r.textContent.toLowerCase().includes(q); });
+/* visible words of a row, without dropdown options and buttons */
+const rowText = r => { const c = r.cloneNode(true); c.querySelectorAll('.cs, select, button').forEach(x => x.remove()); return c.textContent.toLowerCase(); };
+document.addEventListener('input', e => { if (!e.target.matches('[data-search]')) return; const q = e.target.value.trim().toLowerCase(); document.querySelectorAll('#main tbody tr, #main [data-row]').forEach(r => { r.hidden = !rowText(r).includes(q); });
   const none = document.getElementById('none'); if (none) none.hidden = !!document.querySelector('#main tbody tr:not([hidden])'); });
 /* tapping anywhere on a list row opens it */
 document.addEventListener('click', e => { const a = !e.target.closest('a, button, input') && e.target.closest('.list tr')?.querySelector('a.rowlink'); if (a) a.click(); });

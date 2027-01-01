@@ -1,6 +1,6 @@
 /* Organizer panel: sees and controls only its own players, tournaments and setup */
 const ME = session.get('organizer');
-if (!byId('orgs', ME)) location.replace('index.html'); else {
+if (!byId('orgs', ME)) location.replace('login.html'); else {
 const org = () => byId('orgs', ME);
 const myTours = () => db.tours.filter(t => t.org === ME).sort((a, b) => b.start.localeCompare(a.start));
 const myTour = id => myTours().find(t => t.id === id);
@@ -26,7 +26,7 @@ const tourForm = (t = {}) => { const o = (v, l) => l.map(x => `<option${x === v 
 const clean = f => ({ name: f.name.trim(), game: f.game, mode: f.mode, map: f.map.trim(), slots: +f.slots, start: new Date(f.start).toISOString() });
 
 startPanel({
-  role: 'organizer', label: 'Organizer', userName: () => org().name,
+  role: 'organizer', exit: 'login.html', label: 'Organizer', userName: () => org().name,
   nav: [['dashboard','Dashboard','home'],['tournaments','Tournaments','cup'],['players','Players','users'],['leaderboard','Leaderboard','chart'],['setup','Setup','gear']],
   views: {
     dashboard: gate(() => { const ts = myTours(), pend = db.regs.filter(r => r.status === 'pending' && myTour(r.tour));

@@ -51,7 +51,7 @@ function startPanel(cfg) {
     document.getElementById('main').innerHTML = cfg.views[route](arg);
   };
   document.addEventListener('click', e => {
-    if (e.target.closest('[data-logout]')) { session.clear(cfg.role); location.href = 'index.html'; return; }
+    if (e.target.closest('[data-logout]')) { session.clear(cfg.role); location.href = cfg.exit || 'index.html'; return; }
     if (e.target.closest('.mobile-menu-nav a')) closeMobileMenu();
     const b = e.target.closest('[data-act]');
     if (b && cfg.actions[b.dataset.act]) { cfg.actions[b.dataset.act](b.dataset.id, b); }

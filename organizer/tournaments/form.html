@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tournament form</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="../assets/theme.css?v=20270102014508">
-<link rel="stylesheet" href="../assets/app.css?v=20270102014508">
+<link rel="stylesheet" href="../assets/theme.css?v=20270102014701">
+<link rel="stylesheet" href="../assets/app.css?v=20270102014701">
 </head>
 <body>
-<script src="../assets/store.js?v=20270102014508"></script>
-<script src="../assets/theme.js?v=20270102014508"></script>
-<script src="../assets/layout.js?v=20270102014508"></script>
+<script src="../assets/store.js?v=20270102014701"></script>
+<script src="../assets/theme.js?v=20270102014701"></script>
+<script src="../assets/layout.js?v=20270102014701"></script>
 <script>
 const id = param('id'), t = mine('tours', id);
 const modes = my('modes').filter(m => m.on && mine('games', m.game).on || m.id === t?.mode), games = my('games').filter(g => modes.some(m => m.game === g.id));
@@ -37,7 +37,7 @@ if (id && (!t || t.status === 'cancelled')) t ? go('tournaments/detail.html', { 
   onForm(f => {
     const name = f.name.trim(), map = f.map.trim(); if (!name) return toast('Enter a name'); if (!map) return toast('Enter a map');
     const v = { name, game: el.game.value, mode: el.mode.value, map, slots: +f.slots, start: new Date(f.start).toISOString(), killTokens: +(f.killTokens || 0), placeTokens: (f.placeTokens || '').replace(/\s/g, ''), fee: f.feeType === 'paid' ? +f.fee : 0 }, nid = t ? id : uid();
-    if (t) Object.assign(t, v); else db.tours.push({ id: nid, no: nextNo(), org: ME, status: 'open', room: '', key: '', ...v });
+    if (t) Object.assign(t, v); else db.tours.push({ id: nid, no: nextNo(), org: ME, status: 'open', room: '', key: '', stream: '', ...v });
     save(); go('tournaments/detail.html', { id: nid }, t ? 'Tournament saved' : 'Tournament created');
   });
 }

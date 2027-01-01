@@ -5,27 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Room details</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="../assets/theme.css?v=20270102014508">
-<link rel="stylesheet" href="../assets/app.css?v=20270102014508">
+<link rel="stylesheet" href="../assets/theme.css?v=20270102014701">
+<link rel="stylesheet" href="../assets/app.css?v=20270102014701">
 </head>
 <body>
-<script src="../assets/store.js?v=20270102014508"></script>
-<script src="../assets/theme.js?v=20270102014508"></script>
-<script src="../assets/layout.js?v=20270102014508"></script>
+<script src="../assets/store.js?v=20270102014701"></script>
+<script src="../assets/theme.js?v=20270102014701"></script>
+<script src="../assets/layout.js?v=20270102014701"></script>
 <script>
 const id = param('id'), t = mine('tours', id);
 if (!t) notFound('tournaments', 'Tournament'); else if (t.status === 'cancelled') go('tournaments/detail.html', { id }, 'This tournament is cancelled'); else {
   const back = url('tournaments/detail.html', { id });
   const isNew = t.status === 'open', digits = 'required inputmode="numeric" pattern="[0-9]+" maxlength="12" title="Numbers only" autocomplete="off"';
   page({ tab: 'tournaments', title: 'Room details', sub: isNew ? 'Saving these moves the tournament to Ongoing' : 'Copy and send them to your players', back: [back, esc(t.name)], buttons: t.room ? act('copy', 'Copy for players') : '',
-    body: form(field('room', 'Room ID', t.room, digits) + field('key', 'Room key', t.key, digits), isNew ? 'Save and go live' : 'Save changes', back) });
-  document.getElementById('form').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
+    body: form(field('room', 'Room ID', t.room, digits) + field('key', 'Room key', t.key, digits) + field('stream', 'Stream link (optional)', t.stream, 'inputmode="url" maxlength="300" placeholder="e.g. YouTube live link" autocomplete="off"'), isNew ? 'Save and go live' : 'Save changes', back) });
+  document.getElementById('form').addEventListener('input', e => { if (e.target.name !== 'stream') e.target.value = e.target.value.replace(/\D/g, ''); });
   onForm(f => {
     if (isNew && !entriesOf(id).length) return toast(mine('modes', t.mode).size > 1 ? 'Add at least one team first' : 'Add at least one player first');
-    Object.assign(t, { room: f.room, key: f.key }); if (isNew) t.status = 'live';
+    let stream = f.stream.trim();
+    if (stream) { // only real web links; "youtube.com/..." without https:// is fine too
+      if (!/^[a-z][a-z0-9+.-]*:/i.test(stream)) stream = 'https://' + stream;
+      try { const u = new URL(stream); if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.')) throw 0; stream = u.href; } catch (e) { return toast('Enter a valid stream link'); }
+    }
+    Object.assign(t, { room: f.room, key: f.key, stream }); if (isNew) t.status = 'live';
     save(); go('tournaments/detail.html', { id });
   });
-  onAct({ copy() { navigator.clipboard.writeText(`${t.name}\n${fmt(t.start)}\nRoom ID: ${t.room}\nRoom key: ${t.key}`).then(() => toast('Copied. Paste it in your group.'), () => toast('Could not copy')); } });
+  onAct({ copy() { navigator.clipboard.writeText(`${t.name}\n${fmt(t.start)}\nRoom ID: ${t.room}\nRoom key: ${t.key}${t.stream ? `\nStream: ${t.stream}` : ''}`).then(() => toast('Copied. Paste it in your group.'), () => toast('Could not copy')); } });
 }
 </script>
 </body>

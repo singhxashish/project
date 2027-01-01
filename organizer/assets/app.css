@@ -120,3 +120,4 @@ textarea.form-input{display:block;width:100%;line-height:1.6;resize:vertical}
 .rules li:last-child{margin-bottom:0}
 .rules li::marker{color:var(--text-secondary)}
 .line{line-height:1.9;white-space:nowrap}
+.ext{color:var(--accent-hover);text-decoration:underline;overflow-wrap:anywhere}

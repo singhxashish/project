@@ -14,7 +14,7 @@ function seed() {
   const at = h => { const d = new Date(Date.now() + h * 36e5); d.setMinutes(0, 0, 0); return d.toISOString(); };
   const org = 'o1', s = starterGames(org), [solo, duo] = s.modes, g = s.games[0].id;
   const users = Array.from({ length: 8 }, (_, i) => ({ id: 'u' + (i + 1), org, name: 'Demo User ' + (i + 1), ign: 'DEMO_IGN_' + (i + 1), uid: '10000000' + (i + 1), on: i !== 7 }));
-  const t = (id, name, mode, h, status, room = '', key = '') => ({ id, org, name, game: g, mode: mode.id, map: 'Bermuda', slots: 48 / mode.size, start: at(h), status, room, key, fee: 0, killTokens: 1, placeTokens: PLACE_TOKENS });
+  const t = (id, name, mode, h, status, room = '', key = '') => ({ id, org, name, game: g, mode: mode.id, map: 'Bermuda', slots: 48 / mode.size, start: at(h), status, room, key, stream: '', fee: 0, killTokens: 1, placeTokens: PLACE_TOKENS });
   let n = 0;
   const e = (tour, team, users, rank = 0, kills = 0) => ({ id: 'e' + ++n, org, tour, team, users, rank, kills });
   return { orgs: [{ id: org, name: 'Demo Org', owner: 'Demo Organizer' }], ...s, users,
@@ -35,6 +35,7 @@ try { // remove what older demo versions had saved
 function nextNo() { db.lastNo = (db.lastNo || 1000) + 1; return db.lastNo; }
 db.tours.filter(t => !t.no).sort((a, b) => a.start.localeCompare(b.start)).forEach(t => { t.no = nextNo(); });
 
+db.tours[1].stream = 'https://example.com/live'; // sample stream link
 db.tours[0].fee = 50; // sample paid tournament
 const feeText = t => t.fee ? `₹${t.fee.toLocaleString('en-IN')} per ${byId('modes', t.mode).size > 1 ? 'team' : 'player'}` : 'Free';
 db.modes.find(m => m.id === 'm4').killOn = false; // sample of a mode with kill tokens switched off

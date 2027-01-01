@@ -76,3 +76,11 @@ dialog h2{font-size:1.25rem;margin-bottom:1rem}
 /* many columns: the table scrolls sideways on phones */
 .wide .table-container table{min-width:600px}
 .wide th{white-space:nowrap}
+.icons{display:flex;gap:.35rem}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-surface);color:var(--text-primary)}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent-hover)}
+.icon-btn.danger{color:var(--danger)}
+.icon-btn.danger:hover{border-color:var(--danger)}
+.icon-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wide .table-container table{min-width:720px}

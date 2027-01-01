@@ -10,6 +10,9 @@ const I = {
   sun:'<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>',
   moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
   pad:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M15.5 11.5h.01M18 13.5h.01"/>',
+  eye:'<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',
+  pencil:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+  cancel:'<circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/>',
   menu:'<path d="M3 6h18M3 12h18M3 18h18"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>'
 };
 const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${I[n]}</svg>`;
@@ -36,6 +39,8 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const themeToggle = () => `<div class="theme-toggle"><button class="theme-btn theme-btn-snow" onclick="setTheme('snow')" aria-label="Light mode">${icon('sun')}</button><button class="theme-btn theme-btn-carbon" onclick="setTheme('carbon')" aria-label="Dark mode">${icon('moon')}</button></div>`;
 const link = (path, params, label, cls = 'btn-secondary') => `<a class="btn btn-sm ${cls}" href="${esc(url(path, params))}">${label}</a>`;
 const act = (a, label, cls = 'btn-secondary') => `<button type="button" class="btn btn-sm ${cls}" data-act="${a}">${label}</button>`;
+const iconLink = (path, params, name, label) => `<a class="icon-btn" href="${esc(url(path, params))}" title="${label}" aria-label="${esc(label)}">${icon(name)}</a>`;
+const iconAct = (a, id, name, label) => `<button type="button" class="icon-btn danger" data-act="${a}" data-id="${esc(id)}" title="${label}" aria-label="${label}">${icon(name)}</button>`;
 const empty = t => `<div class="card empty"><p>${t}</p></div>`;
 const stat = (label, value) => `<div class="stat-card"><div class="stat-label">${label}</div><div class="stat-value num">${value}</div></div>`;
 const table = (cols, rows) => `<div class="card list"><div class="table-container"><table><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
@@ -50,9 +55,10 @@ const onForm = fn => { document.getElementById('form').onsubmit = e => { e.preve
 const onAct = map => document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && map[b.dataset.act]) map[b.dataset.act](b); });
 
 function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
-function confirmDelete(name, note, fn) {
+const confirmDelete = (name, note, fn) => confirmBox(`Delete ${esc(name)}?`, note, 'Delete', 'Cancel', fn);
+function confirmBox(title, note, yes, no, fn) {
   const d = document.getElementById('dlg');
-  d.innerHTML = `<h2>Delete ${esc(name)}?</h2><p class="muted gap">${note}</p><div class="btn-row"><button class="btn btn-danger" data-yes>Delete</button><button class="btn btn-secondary" data-no>Cancel</button></div>`;
+  d.innerHTML = `<h2>${title}</h2><p class="muted gap">${note}</p><div class="btn-row"><button class="btn btn-danger" data-yes>${yes}</button><button class="btn btn-secondary" data-no>${no}</button></div>`;
   d.querySelector('[data-no]').onclick = () => d.close(); d.querySelector('[data-yes]').onclick = fn; d.showModal();
 }
 

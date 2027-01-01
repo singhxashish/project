@@ -5,22 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tournament form</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="../assets/theme.css?v=20270102003946">
-<link rel="stylesheet" href="../assets/app.css?v=20270102003946">
+<link rel="stylesheet" href="../assets/theme.css?v=20270102004232">
+<link rel="stylesheet" href="../assets/app.css?v=20270102004232">
 </head>
 <body>
-<script src="../assets/store.js?v=20270102003946"></script>
-<script src="../assets/theme.js?v=20270102003946"></script>
-<script src="../assets/layout.js?v=20270102003946"></script>
+<script src="../assets/store.js?v=20270102004232"></script>
+<script src="../assets/theme.js?v=20270102004232"></script>
+<script src="../assets/layout.js?v=20270102004232"></script>
 <script>
 const id = param('id'), t = mine('tours', id);
 const modes = my('modes').filter(m => m.on && mine('games', m.game).on || m.id === t?.mode), games = my('games').filter(g => modes.some(m => m.game === g.id));
-if (id && !t) notFound('tournaments', 'Tournament'); else if (!games.length) page({ tab: 'tournaments', title: 'Create tournament', back: [url('tournaments/index.html'), 'Tournaments'], body: empty(`Add an active game and mode first.<br>${link('games/index.html', {}, 'Go to games', 'btn-primary')}`) }); else {
+if (id && (!t || t.status === 'cancelled')) t ? go('tournaments/detail.html', { id }, 'This tournament is cancelled') : notFound('tournaments', 'Tournament'); else if (!games.length) page({ tab: 'tournaments', title: 'Create tournament', back: [url('tournaments/index.html'), 'Tournaments'], body: empty(`Add an active game and mode first.<br>${link('games/index.html', {}, 'Go to games', 'btn-primary')}`) }); else {
   const n = t ? entriesOf(id).length : 0, back = t ? url('tournaments/detail.html', { id }) : url('tournaments/index.html');
   const local = t ? new Date(new Date(t.start) - new Date(t.start).getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : '';
   page({ tab: 'tournaments', title: t ? 'Edit tournament' : 'Create tournament', back: [back, t ? esc(t.name) : 'Tournaments'],
     body: form(field('name', 'Tournament name', t?.name, 'required maxlength="60"') + `<div class="form-2">${select('game', 'Game', games.map(g => [g.id, g.name]), t?.game)}${select('mode', 'Mode', [])}${select('map', 'Map', [])}${field('slots', 'Teams (slots)', t?.slots, `type="number" required min="${Math.max(2, n)}" max="100"`)}</div>` +
-      field('start', 'Date and time', local, 'type="datetime-local" required') + (n ? '<p class="muted gap">Game and mode are fixed because teams are already added.</p>' : ''), t ? 'Save changes' : 'Create tournament', back) });
+      field('start', 'Start time', local, 'type="datetime-local" required') + (n ? '<p class="muted gap">Game and mode are fixed because teams are already added.</p>' : ''), t ? 'Save changes' : 'Create tournament', back) });
   const el = document.getElementById('form').elements;
   const fillMap = first => { const m = mine('modes', el.mode.value), maps = m.maps.split(', '); if (first && t && !maps.includes(t.map)) maps.unshift(t.map); el.map.innerHTML = options(maps.map(x => [x, x]), first && t?.map); if (!(first && t)) el.slots.value = m.slots; };
   const fillMode = first => { el.mode.innerHTML = options(modes.filter(m => m.game === el.game.value).map(m => [m.id, m.name]), first && t?.mode); fillMap(first); };

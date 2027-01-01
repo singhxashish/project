@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mode form</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="../assets/theme.css?v=20270102011212">
-<link rel="stylesheet" href="../assets/app.css?v=20270102011212">
+<link rel="stylesheet" href="../assets/theme.css?v=20270102011521">
+<link rel="stylesheet" href="../assets/app.css?v=20270102011521">
 </head>
 <body>
-<script src="../assets/store.js?v=20270102011212"></script>
-<script src="../assets/theme.js?v=20270102011212"></script>
-<script src="../assets/layout.js?v=20270102011212"></script>
+<script src="../assets/store.js?v=20270102011521"></script>
+<script src="../assets/theme.js?v=20270102011521"></script>
+<script src="../assets/layout.js?v=20270102011521"></script>
 <script>
 const id = param('id'), m = mine('modes', id), list = url('modes/index.html');
 if (id && !m) notFound('modes', 'Mode'); else if (!my('games').length) go('games/form.html', {}, 'Add a game first'); else {
@@ -19,17 +19,28 @@ if (id && !m) notFound('modes', 'Mode'); else if (!my('games').length) go('games
     body: form(select('game', 'Game', my('games').map(g => [g.id, g.name]), m?.game ?? param('game')) + field('name', 'Mode name', m?.name, 'required maxlength="40" placeholder="Solo, Duo, Squad"') +
       field('size', 'Players per team', m?.size ?? 4, 'type="number" required min="1" max="10"') +
       `<div class="form-2">${field('killPts', 'Points per kill', m?.killPts ?? 1, 'type="number" required min="0" max="50"')}${field('rankPts', 'Rank points (1st, 2nd...)', m?.rankPts ?? RANK_PTS, 'required pattern="[0-9]+(\\s*,\\s*[0-9]+)*" title="Numbers separated by commas"')}</div>` +
+      `<fieldset class="form-group roles" id="roles"><legend class="form-label">Player roles</legend><div id="role-list"></div><button type="button" class="btn btn-sm btn-secondary" data-act="addRole">Add role</button></fieldset>` +
       textarea('rules', 'Rules', m?.rules, 'maxlength="3000" placeholder="Write one rule per line"') +
       select('on', 'Status', [['1', 'Active'], ['0', 'Off (hidden in new tournaments)']], m && !m.on ? '0' : '1'), m ? 'Save changes' : 'Add mode', list) });
-  onForm(f => {
+  const MAX_ROLES = 10, box = document.getElementById('roles'), rows = document.getElementById('role-list'), size = document.getElementById('f-size');
+  const addRole = (v = '') => { const d = document.createElement('div'); d.className = 'role-row'; d.innerHTML = `<input name="role" class="form-input" value="${esc(v)}" maxlength="30" placeholder="e.g. Leader" aria-label="Role name" autocomplete="off"><button type="button" class="icon-btn danger" data-act="delRole" title="Remove role" aria-label="Remove role">${icon('x')}</button>`; rows.append(d); return d.firstElementChild; };
+  (m?.roles.length ? m.roles : ['']).forEach(r => addRole(r));
+  const syncRoles = () => { box.hidden = +size.value <= 1; }; // a solo player has no role
+  size.addEventListener('input', syncRoles); syncRoles();
+  onForm((f, formEl) => {
     const name = f.name.trim();
     if (!name) return toast('Enter a name');
     if (m && (f.game !== m.game || +f.size !== m.size) && my('tours').some(t => t.mode === id)) return toast('Game and team size cannot change while tournaments use this mode');
-    const v = { game: f.game, name, size: +f.size, rules: f.rules.trim(), killPts: +f.killPts, rankPts: f.rankPts.replace(/\s/g, ''), on: f.on === '1' };
+    const roles = +f.size > 1 ? new FormData(formEl).getAll('role').map(r => r.trim()).filter(Boolean) : [];
+    if (new Set(roles.map(r => r.toLowerCase())).size < roles.length) return toast('The same role is added twice');
+    const v = { game: f.game, name, size: +f.size, roles, rules: f.rules.trim(), killPts: +f.killPts, rankPts: f.rankPts.replace(/\s/g, ''), on: f.on === '1' };
     if (m) Object.assign(m, v); else db.modes.push({ id: uid(), org: ME, ...v });
     save(); go('modes/index.html', { game: f.game }, m ? 'Mode saved' : 'Mode added');
   });
-  onAct({ del() { if (my('tours').some(t => t.mode === id)) return toast('Tournaments use this mode. Turn it off instead.'); confirmDelete(m.name, 'This cannot be undone.', () => { drop('modes', id); save(); go('modes/index.html', {}, 'Mode deleted'); }); } });
+  onAct({
+    addRole() { if (rows.children.length >= MAX_ROLES) return toast(`Up to ${MAX_ROLES} roles`); addRole().focus(); },
+    delRole(b) { b.parentElement.remove(); },
+    del() { if (my('tours').some(t => t.mode === id)) return toast('Tournaments use this mode. Turn it off instead.'); confirmDelete(m.name, 'This cannot be undone.', () => { drop('modes', id); save(); go('modes/index.html', {}, 'Mode deleted'); }); } });
 }
 </script>
 </body>

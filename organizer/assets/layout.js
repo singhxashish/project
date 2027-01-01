@@ -34,7 +34,9 @@ const my = l => db[l].filter(x => x.org === ME);
 const mine = (l, id) => my(l).find(x => x.id === id);
 const drop = (l, id) => { db[l] = db[l].filter(x => !(x.org === ME && x.id === id)); };
 const entriesOf = t => my('entries').filter(e => e.tour === t);
-const pts = (m, e) => (e.rank > 0 ? +m.rankPts.split(',')[e.rank - 1] || 0 : 0) + e.kills * m.killPts;
+// token values live on the tournament; 0 or '' means that kind is off
+const tokensOf = (t, e) => (e.rank > 0 ? +t.placeTokens.split(',')[e.rank - 1] || 0 : 0) + e.kills * t.killTokens;
+const hasTokens = t => !!(t.killTokens || t.placeTokens);
 const namesOf = e => e.users.map(u => esc(mine('users', u).name)).join(', ');
 
 /* ---- small html helpers ---- */
@@ -54,6 +56,7 @@ const field = (n, l, v, x = '') => `<div class="form-group"><label class="form-l
 const textarea = (n, l, v, x = '') => `<div class="form-group"><label class="form-label" for="f-${n}">${l}</label><textarea id="f-${n}" name="${n}" class="form-input" rows="7" ${x}>\n${esc(v)}</textarea></div>`;
 const options = (list, v) => list.map(([id, l]) => `<option value="${esc(id)}"${id === v ? ' selected' : ''}>${esc(l)}</option>`).join('');
 const select = (n, l, list, v) => `<div class="form-group"><label class="form-label" for="f-${n}">${l}</label><select id="f-${n}" name="${n}" class="form-input">${options(list, v)}</select></div>`;
+const switchRow = (id, label, on) => `<div class="switch-row"><span class="form-label" id="${id}-label">${label}</span><label class="toggle"><input type="checkbox" id="${id}" name="${id}" aria-labelledby="${id}-label"${on ? ' checked' : ''}><span class="toggle-slider"></span></label></div>`;
 const choice = (n, l, list, v) => `<fieldset class="form-group choice"><legend class="form-label">${l}</legend><div class="choice-row">${list.map(([id, t]) => `<label><input type="radio" name="${n}" value="${id}"${id === v ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>`;
 const form = (body, submit, cancel) => `<form class="card form-page" id="form">${body}<div class="btn-row"><button class="btn btn-primary">${submit}</button><a class="btn btn-secondary" href="${esc(cancel)}">Cancel</a></div></form>`;
 const onForm = fn => { document.getElementById('form').onsubmit = e => { e.preventDefault(); fn(Object.fromEntries(new FormData(e.target)), e.target); }; };

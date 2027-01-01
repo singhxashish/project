@@ -5,21 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mode form</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="../assets/theme.css?v=20270102011812">
-<link rel="stylesheet" href="../assets/app.css?v=20270102011812">
+<link rel="stylesheet" href="../assets/theme.css?v=20270102012158">
+<link rel="stylesheet" href="../assets/app.css?v=20270102012158">
 </head>
 <body>
-<script src="../assets/store.js?v=20270102011812"></script>
-<script src="../assets/theme.js?v=20270102011812"></script>
-<script src="../assets/layout.js?v=20270102011812"></script>
+<script src="../assets/store.js?v=20270102012158"></script>
+<script src="../assets/theme.js?v=20270102012158"></script>
+<script src="../assets/layout.js?v=20270102012158"></script>
 <script>
 const id = param('id'), m = mine('modes', id), list = url('modes/index.html');
 if (id && !m) notFound('modes', 'Mode'); else if (!my('games').length) go('games/form.html', {}, 'Add a game first'); else {
   page({ tab: 'modes', title: m ? 'Edit mode' : 'Add mode', back: [list, 'Modes'], buttons: m ? act('del', 'Delete', 'btn-danger') : '',
     body: form(select('game', 'Game', my('games').map(g => [g.id, g.name]), m?.game ?? param('game')) + field('name', 'Mode name', m?.name, 'required maxlength="40" placeholder="Solo, Duo, Squad"') +
       field('size', 'Players per team', m?.size ?? 4, 'type="number" required min="1" max="10"') +
-      `<div class="form-2">${field('killPts', 'Points per kill', m?.killPts ?? 1, 'type="number" required min="0" max="50"')}${field('rankPts', 'Rank points (1st, 2nd...)', m?.rankPts ?? RANK_PTS, 'required pattern="[0-9]+(\\s*,\\s*[0-9]+)*" title="Numbers separated by commas"')}</div>` +
-      `<div class="form-group"><div class="switch-row"><span class="form-label" id="roles-label">Player roles</span><label class="toggle"><input type="checkbox" id="roles-on" aria-labelledby="roles-label"${m?.roles.length ? ' checked' : ''}><span class="toggle-slider"></span></label></div><div id="role-list"></div></div>` +
+      `<div class="form-group">${switchRow('killOn', 'Tokens per kill', m?.killOn)}</div><div class="form-group">${switchRow('placeOn', 'Placement tokens', m?.placeOn)}</div>` +
+      `<div class="form-group">${switchRow('roles-on', 'Player roles', m?.roles.length)}<div id="role-list"></div></div>` +
       textarea('rules', 'Rules', m?.rules, 'maxlength="3000" placeholder="Write one rule per line"') +
       select('on', 'Status', [['1', 'Active'], ['0', 'Off (hidden in new tournaments)']], m && !m.on ? '0' : '1'), m ? 'Save changes' : 'Add mode', list) });
   // one role row per player: 1 player = 1 row, 2 = 2, n = n
@@ -36,7 +36,7 @@ if (id && !m) notFound('modes', 'Mode'); else if (!my('games').length) go('games
     if (m && (f.game !== m.game || +f.size !== m.size) && my('tours').some(t => t.mode === id)) return toast('Game and team size cannot change while tournaments use this mode');
     const roles = new FormData(formEl).getAll('role').map(r => r.trim());
     if (roles.some(r => !r)) return toast('Enter a role for every player');
-    const v = { game: f.game, name, size: +f.size, roles, rules: f.rules.trim(), killPts: +f.killPts, rankPts: f.rankPts.replace(/\s/g, ''), on: f.on === '1' };
+    const v = { game: f.game, name, size: +f.size, roles, rules: f.rules.trim(), killOn: !!f.killOn, placeOn: !!f.placeOn, on: f.on === '1' };
     if (m) Object.assign(m, v); else db.modes.push({ id: uid(), org: ME, ...v });
     save(); go('modes/index.html', { game: f.game }, m ? 'Mode saved' : 'Mode added');
   });

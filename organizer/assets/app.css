@@ -119,3 +119,4 @@ textarea.form-input{display:block;width:100%;line-height:1.6;resize:vertical}
 .role-row{display:flex;align-items:center;gap:.75rem;margin-top:.6rem}
 .role-row label{flex:0 0 5rem;font-size:.9375rem;color:var(--text-secondary)}
 .role-row .form-input{flex:1;min-width:0}
+.form-2>[id$=-box]:only-child{grid-column:1/-1}

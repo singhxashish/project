@@ -60,3 +60,13 @@ dialog h2{font-size:1.25rem;margin-bottom:1rem}
   .table-container th,.table-container td{padding:.65rem .5rem}
   .num-input{width:58px;padding:.4rem}
 }
+.form-page{max-width:640px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.6rem 1.5rem;font-size:.9375rem}
+.kv dt{color:var(--text-secondary)}
+.kv dd{overflow-wrap:anywhere}
+.filters{display:flex;gap:.5rem;overflow-x:auto;margin-bottom:1.5rem}
+.filters a{padding:.45rem .9rem;border-radius:8px;border:1px solid var(--border-color);font-size:.875rem;font-weight:500;color:var(--text-secondary);white-space:nowrap}
+.filters a.active{background:var(--accent-light);border-color:var(--accent);color:var(--text-primary)}
+.back{display:inline-block}
+.list a.rowlink{font-weight:600}
+.list a.rowlink:hover{color:var(--accent-hover)}

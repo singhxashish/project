@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modes</title>
+<script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/theme.css?v=20270102003223">
+<link rel="stylesheet" href="../assets/app.css?v=20270102003223">
+</head>
+<body>
+<script src="../assets/store.js?v=20270102003223"></script>
+<script src="../assets/theme.js?v=20270102003223"></script>
+<script src="../assets/layout.js?v=20270102003223"></script>
+<script>
+const game = mine('games', param('game')), gs = my('games'), ms = my('modes').filter(m => !game || m.game === game.id);
+page({ tab: 'modes', title: 'Modes', sub: 'Team size, slots, maps and points', buttons: gs.length ? link('modes/form.html', { game: game?.id }, 'Add mode', 'btn-primary') : link('games/form.html', {}, 'Add a game first', 'btn-primary'),
+  body: (gs.length > 1 ? filters([['modes/index.html', {}, 'All', !game], ...gs.map(g => ['modes/index.html', { game: g.id }, esc(g.name), g === game])]) : '') +
+    (ms.length ? `<div class="tgrid">${ms.map(m => `<div class="card tcard"><div class="thead"><h3>${esc(m.name)}</h3>${m.on ? badge('Active', 'green') : badge('Off', 'red')}</div>
+    <p class="tmeta">${esc(mine('games', m.game).name)}<br>${plural(m.size, 'player')} per team, ${m.slots} slots<br>Maps: ${esc(m.maps)}</p><div class="btn-row">${link('modes/form.html', { id: m.id }, 'Edit')}</div></div>`).join('')}</div>` : empty('No modes yet.')) });
+</script>
+</body>
+</html>

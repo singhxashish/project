@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User</title>
+<script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/theme.css?v=20270102003223">
+<link rel="stylesheet" href="../assets/app.css?v=20270102003223">
+</head>
+<body>
+<script src="../assets/store.js?v=20270102003223"></script>
+<script src="../assets/theme.js?v=20270102003223"></script>
+<script src="../assets/layout.js?v=20270102003223"></script>
+<script>
+const u = mine('users', param('id'));
+if (!u) notFound('users', 'User'); else {
+  const es = my('entries').filter(e => e.users.includes(u.id)).map(e => { const t = mine('tours', e.tour); return { e, t, m: mine('modes', t.mode) }; }).sort((a, b) => b.t.start.localeCompare(a.t.start));
+  const done = es.filter(x => x.t.status === 'done');
+  page({ tab: 'users', title: esc(u.name), sub: `UID <span class="num">${esc(u.uid)}</span> ${u.on ? badge('Active', 'green') : badge('Blocked', 'red')}`, back: [url('users/index.html'), 'Users'],
+    buttons: link('users/form.html', { id: u.id }, 'Edit', 'btn-primary') + act('toggle', u.on ? 'Block' : 'Unblock') + act('del', 'Delete', 'btn-danger'),
+    body: `<div class="stats-grid">${stat('Tournaments finished', done.length)}${stat('Wins', done.filter(x => x.e.rank === 1).length)}</div><h2 class="card-title sec">Tournaments</h2>` +
+      (es.length ? table(['Tournament', 'Status', 'Rank', 'Points'], es.map(({ e, t, m }) => [`<a class="rowlink" href="${esc(url('tournaments/detail.html', { id: t.id }))}">${esc(t.name)}</a>`, badge(...T_STATUS[t.status]), e.rank || '-', t.status === 'done' ? pts(m, e) : '-'])) : empty('Not in any tournament yet.')) });
+  onAct({
+    toggle() { u.on = !u.on; save(); go('users/detail.html', { id: u.id }, u.on ? 'User unblocked' : 'User blocked'); },
+    del() { if (es.length) return toast('This user is in a tournament. Block them instead.'); confirmDelete(u.name, 'This cannot be undone.', () => { drop('users', u.id); save(); go('users/index.html', {}, 'User deleted'); }); }
+  });
+}
+</script>
+</body>
+</html>

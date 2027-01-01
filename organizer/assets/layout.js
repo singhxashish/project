@@ -1,0 +1,83 @@
+/* Shared layout for every organizer page: header, tabs, links, forms, messages */
+const SELF = new URL(document.currentScript.src), BASE = new URL('../', SELF), VER = SELF.searchParams.get('v');
+const I = {
+  home:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  cup:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
+  users:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M18 15a7 7 0 0 1 4 6"/>',
+  chart:'<path d="M18 20V10M12 20V4M6 20v-6"/>',
+  gear:'<path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="18" r="2"/>',
+  out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  sun:'<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>',
+  moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+  pad:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M15.5 11.5h.01M18 13.5h.01"/>',
+  menu:'<path d="M3 6h18M3 12h18M3 18h18"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>'
+};
+const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${I[n]}</svg>`;
+
+const TABS = [['users', 'Users', 'users'], ['games', 'Games', 'pad'], ['modes', 'Modes', 'gear'], ['tournaments', 'Tournaments', 'cup']];
+
+/* ---- links: always carry ?v= so a new version is never served from cache ---- */
+function url(path, params = {}) { const u = new URL(path, BASE); Object.entries({ ...params, v: VER }).forEach(([k, v]) => v && u.searchParams.set(k, v)); return u.href; }
+const param = n => new URLSearchParams(location.search).get(n);
+function go(path, params, msg) { if (msg) try { sessionStorage.setItem('tsaas-flash', msg); } catch (e) {} location.href = url(path, params); }
+
+/* ---- signed-in organizer: only its own records are reachable ---- */
+const ME = session.get('organizer');
+if (!byId('orgs', ME)) location.replace(url('login.html'));
+const my = l => db[l].filter(x => x.org === ME);
+const mine = (l, id) => my(l).find(x => x.id === id);
+const drop = (l, id) => { db[l] = db[l].filter(x => !(x.org === ME && x.id === id)); };
+const entriesOf = t => my('entries').filter(e => e.tour === t);
+const pts = (m, e) => (e.rank > 0 ? +m.rankPts.split(',')[e.rank - 1] || 0 : 0) + e.kills * m.killPts;
+const namesOf = e => e.users.map(u => esc(mine('users', u).name)).join(', ');
+
+/* ---- small html helpers ---- */
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const themeToggle = () => `<div class="theme-toggle"><button class="theme-btn theme-btn-snow" onclick="setTheme('snow')" aria-label="Light mode">${icon('sun')}</button><button class="theme-btn theme-btn-carbon" onclick="setTheme('carbon')" aria-label="Dark mode">${icon('moon')}</button></div>`;
+const link = (path, params, label, cls = 'btn-secondary') => `<a class="btn btn-sm ${cls}" href="${esc(url(path, params))}">${label}</a>`;
+const act = (a, label, cls = 'btn-secondary') => `<button type="button" class="btn btn-sm ${cls}" data-act="${a}">${label}</button>`;
+const empty = t => `<div class="card empty"><p>${t}</p></div>`;
+const stat = (label, value) => `<div class="stat-card"><div class="stat-label">${label}</div><div class="stat-value num">${value}</div></div>`;
+const table = (cols, rows) => `<div class="card list"><div class="table-container"><table><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+const info = rows => `<dl class="card kv gap">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const filters = items => `<nav class="filters" aria-label="Filter">${items.map(([path, params, label, on]) => `<a href="${esc(url(path, params))}"${on ? ' class="active" aria-current="page"' : ''}>${label}</a>`).join('')}</nav>`;
+const search = ph => `<input class="form-input gap" type="search" data-search placeholder="${ph}" aria-label="${ph}">`;
+const field = (n, l, v, x = '') => `<div class="form-group"><label class="form-label" for="f-${n}">${l}</label><input id="f-${n}" name="${n}" class="form-input" value="${esc(v)}" ${x}></div>`;
+const options = (list, v) => list.map(([id, l]) => `<option value="${esc(id)}"${id === v ? ' selected' : ''}>${esc(l)}</option>`).join('');
+const select = (n, l, list, v) => `<div class="form-group"><label class="form-label" for="f-${n}">${l}</label><select id="f-${n}" name="${n}" class="form-input">${options(list, v)}</select></div>`;
+const form = (body, submit, cancel) => `<form class="card form-page" id="form">${body}<div class="btn-row"><button class="btn btn-primary">${submit}</button><a class="btn btn-secondary" href="${esc(cancel)}">Cancel</a></div></form>`;
+const onForm = fn => { document.getElementById('form').onsubmit = e => { e.preventDefault(); fn(Object.fromEntries(new FormData(e.target)), e.target); }; };
+const onAct = map => document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && map[b.dataset.act]) map[b.dataset.act](b); });
+
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
+function confirmDelete(name, note, fn) {
+  const d = document.getElementById('dlg');
+  d.innerHTML = `<h2>Delete ${esc(name)}?</h2><p class="muted gap">${note}</p><div class="btn-row"><button class="btn btn-danger" data-yes>Delete</button><button class="btn btn-secondary" data-no>Cancel</button></div>`;
+  d.querySelector('[data-no]').onclick = () => d.close(); d.querySelector('[data-yes]').onclick = fn; d.showModal();
+}
+
+/* ---- draw a page: {tab, title, sub, back:[href,label], buttons, body} ---- */
+function page({ tab, title, sub = '', back, buttons = '', body }) {
+  const org = byId('orgs', ME), home = esc(url('users/index.html'));
+  const links = cls => TABS.map(([t, l, i]) => `<a href="${esc(url(t + '/index.html'))}" class="${cls}${t === tab ? ' active' : ''}"${t === tab ? ' aria-current="page"' : ''}>${icon(i)}${l}</a>`);
+  const logo = `<a href="${home}" class="logo"><div class="logo-icon">${icon('cup')}</div>${APP_NAME}<span class="brand-sub">Organizer</span></a>`;
+  document.title = `${title} - ${APP_NAME}`;
+  document.body.innerHTML = `
+  <div class="mobile-menu-overlay"></div>
+  <div class="mobile-menu"><div class="mobile-menu-header">${logo}<button class="mobile-menu-close" onclick="closeMobileMenu()" aria-label="Close menu">${icon('x')}</button></div>
+    <nav class="mobile-menu-nav">${links('').join('')}</nav>
+    <div class="mobile-menu-footer"><button class="mobile-logout-btn" data-logout>${icon('out')}Logout</button>${themeToggle()}</div></div>
+  <div class="app-container"><div class="demo-bar">Demo version: data is saved only in this browser</div>
+    <nav class="top-nav"><div class="nav-container"><div class="nav-left">${logo}<div class="nav-menu">${links('nav-link').map(l => `<div class="nav-item">${l}</div>`).join('')}</div></div>
+      <div class="nav-right">${themeToggle()}<div class="user-menu"><div class="user-avatar">${esc(org.name[0])}</div><span class="user-name">${esc(org.name)}</span></div>
+      <button class="btn-logout" data-logout aria-label="Logout">${icon('out')}</button>
+      <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open menu">${icon('menu')}</button></div></div></nav>
+    <main class="main-content" id="main">${back ? `<a class="back" href="${esc(back[0])}">&larr; ${back[1]}</a>` : ''}
+      <div class="head-row"><div><h1 class="greeting">${title}</h1><p class="greeting-sub">${sub}</p></div><div class="btn-row">${buttons}</div></div>${body}</main></div>
+  <nav class="tabbar" aria-label="Tabs">${links('').join('')}</nav><dialog id="dlg"></dialog><div id="toast" role="status"></div>`;
+  let m; try { m = sessionStorage.getItem('tsaas-flash'); sessionStorage.removeItem('tsaas-flash'); } catch (e) {}
+  if (m) toast(m);
+}
+const notFound = (tab, what) => page({ tab, title: `${what} not found`, back: [url(tab + '/index.html'), 'Back to list'], body: empty('It may have been deleted.') });
+document.addEventListener('click', e => { if (e.target.closest('[data-logout]')) { session.clear('organizer'); location.href = url('login.html'); } });
+document.addEventListener('input', e => { if (!e.target.matches('[data-search]')) return; const q = e.target.value.trim().toLowerCase(); document.querySelectorAll('#main tbody tr, #main [data-row]').forEach(r => { r.hidden = !r.textContent.toLowerCase().includes(q); }); });

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Organizer login</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=20270102010549">
-<link rel="stylesheet" href="assets/app.css?v=20270102010549">
+<link rel="stylesheet" href="assets/theme.css?v=20270102010653">
+<link rel="stylesheet" href="assets/app.css?v=20270102010653">
 </head>
 <body>
 <div class="login-page"><div class="login-container"><div class="login-card">
@@ -15,8 +15,8 @@
 <p class="login-footer gap">New here? <a href="signup.html">Create an organization</a></p>
 <p class="muted">Demo version: no password, and changes are not saved.</p>
 </div></div></div>
-<script src="assets/store.js?v=20270102010549"></script>
-<script src="assets/theme.js?v=20270102010549"></script>
+<script src="assets/store.js?v=20270102010653"></script>
+<script src="assets/theme.js?v=20270102010653"></script>
 <script>
 const list = document.getElementById('list');
 list.innerHTML = db.orgs.map(o => `<button class="pick" data-org="${esc(o.id)}"><strong>${esc(o.name)}</strong><span class="muted">${esc(o.owner)}</span></button>`).join('');

@@ -122,5 +122,5 @@ textarea.form-input{display:block;width:100%;line-height:1.6;resize:vertical}
 .form-2>[id$=-box]:only-child{grid-column:1/-1}
 /* mode picture, 16:9 */
 .pic{display:block;width:100%;max-width:420px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-surface);margin-bottom:.75rem}
-.pic-banner{max-width:none;max-height:360px;margin-bottom:1.5rem}
+.pic-banner{max-width:560px;margin-bottom:1.5rem}
 .img-note{margin-top:.5rem}

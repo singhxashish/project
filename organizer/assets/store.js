@@ -7,7 +7,7 @@ const RANK_PTS = '12,9,8,7,6,5,4,3,2,1';
 
 const starterGames = org => {
   const ff = { id: 'g1', org, name: 'Free Fire', on: true };
-  const m = (name, size) => ({ id: 'm' + size, org, game: ff.id, name, size, killPts: 1, rankPts: RANK_PTS, on: true });
+  const m = (name, size) => ({ id: 'm' + size, org, game: ff.id, name, size, killPts: 1, rankPts: RANK_PTS, rules: 'Join the room 10 minutes before the start time.\nHackers and emulator players will be removed.\nThe organizer\'s decision is final.', on: true });
   return { games: [ff], modes: [m('Solo', 1), m('Duo', 2), m('Squad', 4)] };
 };
 function seed() {

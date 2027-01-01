@@ -51,6 +51,7 @@ const info = rows => `<dl class="card kv gap">${rows.map(([k, v]) => `<dt>${k}</
 const filters = items => `<nav class="filters" aria-label="Filter">${items.map(([path, params, label, on]) => `<a href="${esc(url(path, params))}"${on ? ' class="active" aria-current="page"' : ''}>${label}</a>`).join('')}</nav>`;
 const search = ph => `<input class="form-input gap" type="search" data-search placeholder="${ph}" aria-label="${ph}"><p class="muted gap" id="none" hidden>No results found.</p>`;
 const field = (n, l, v, x = '') => `<div class="form-group"><label class="form-label" for="f-${n}">${l}</label><input id="f-${n}" name="${n}" class="form-input" value="${esc(v)}" ${x}></div>`;
+const textarea = (n, l, v, x = '') => `<div class="form-group"><label class="form-label" for="f-${n}">${l}</label><textarea id="f-${n}" name="${n}" class="form-input" rows="7" ${x}>\n${esc(v)}</textarea></div>`;
 const options = (list, v) => list.map(([id, l]) => `<option value="${esc(id)}"${id === v ? ' selected' : ''}>${esc(l)}</option>`).join('');
 const select = (n, l, list, v) => `<div class="form-group"><label class="form-label" for="f-${n}">${l}</label><select id="f-${n}" name="${n}" class="form-input">${options(list, v)}</select></div>`;
 const choice = (n, l, list, v) => `<fieldset class="form-group choice"><legend class="form-label">${l}</legend><div class="choice-row">${list.map(([id, t]) => `<label><input type="radio" name="${n}" value="${id}"${id === v ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>`;

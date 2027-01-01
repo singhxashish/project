@@ -72,7 +72,7 @@ dialog h2{font-size:1.25rem;margin-bottom:1rem}
 .list a.rowlink:hover{color:var(--accent-hover)}
 .list tr:has(a.rowlink){cursor:pointer}
 .list tbody tr:has(a.rowlink):hover{background:var(--bg-secondary)}
-@media(max-width:480px){.filters{gap:.35rem}.filters a{padding:.45rem .6rem;font-size:.8125rem}}
+@media(max-width:480px){.filters{gap:.25rem}.filters a{padding:.5rem .4rem;font-size:.75rem}}
 /* many columns: the table scrolls sideways on phones */
 .wide .table-container table{min-width:600px}
 .wide th{white-space:nowrap}

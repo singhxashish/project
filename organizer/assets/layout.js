@@ -65,6 +65,45 @@ function confirmBox(title, note, yes, no, fn) {
   d.querySelector('[data-no]').onclick = () => d.close(); d.querySelector('[data-yes]').onclick = fn; d.showModal();
 }
 
+/* ---- own dropdown: the real <select> stays hidden inside and keeps the value ---- */
+function customSelect(sel) {
+  const box = document.createElement('div'), id = sel.id; box.className = 'cs';
+  sel.before(box); sel.hidden = true;
+  box.innerHTML = `<button type="button" class="form-input cs-btn" id="${id}-btn" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="${id}-list"><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="cs-panel" hidden><input type="text" class="form-input cs-search" placeholder="Search" aria-label="Search options" autocomplete="off" aria-controls="${id}-list"><ul class="cs-list" id="${id}-list" role="listbox"></ul></div>`;
+  box.append(sel);
+  const btn = box.querySelector('button'), panel = box.querySelector('.cs-panel'), find = box.querySelector('input'), list = box.querySelector('ul');
+  const lab = document.querySelector(`label[for="${id}"]`); if (lab) { lab.htmlFor = btn.id; list.setAttribute('aria-label', lab.textContent); }
+  let at = -1;
+  const items = () => [...list.children].filter(li => !li.hidden);
+  const sync = () => { btn.firstElementChild.textContent = sel.selectedOptions[0]?.text ?? ''; btn.classList.toggle('cs-none', !sel.value); btn.disabled = sel.disabled; };
+  const mark = i => { const a = items(); at = Math.max(0, Math.min(i, a.length - 1)); [...list.children].forEach(li => li.classList.remove('on')); const li = a[at]; if (li) { li.classList.add('on'); list.scrollTop = Math.max(Math.min(list.scrollTop, li.offsetTop), li.offsetTop + li.offsetHeight - list.clientHeight); } [btn, find].forEach(x => li ? x.setAttribute('aria-activedescendant', li.id) : x.removeAttribute('aria-activedescendant')); };
+  const close = focus => { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (focus) btn.focus(); };
+  const open = () => {
+    list.innerHTML = [...sel.options].map((o, i) => `<li role="option" id="${id}-o${i}" data-i="${i}" aria-selected="${o.selected}">${esc(o.text)}</li>`).join('');
+    find.value = ''; find.hidden = sel.options.length <= 8; panel.hidden = false; btn.setAttribute('aria-expanded', 'true');
+    const r = btn.getBoundingClientRect(), bar = document.querySelector('.tabbar').offsetHeight;
+    panel.classList.toggle('up', innerHeight - bar - r.bottom < panel.offsetHeight + 8 && r.top > panel.offsetHeight + 8);
+    mark(sel.selectedIndex); if (!find.hidden) find.focus();
+  };
+  const pick = li => { if (!li) return; const i = +li.dataset.i, diff = i !== sel.selectedIndex; sel.selectedIndex = i; sync(); close(true); if (diff) sel.dispatchEvent(new Event('change', { bubbles: true })); };
+  btn.onclick = () => panel.hidden ? open() : close();
+  list.onmousedown = e => e.preventDefault();
+  list.onclick = e => pick(e.target.closest('li'));
+  find.oninput = () => { const q = find.value.trim().toLowerCase(); [...list.children].forEach(li => { li.hidden = !li.textContent.toLowerCase().includes(q); }); mark(0); };
+  box.onkeydown = e => {
+    const shut = panel.hidden, k = e.key;
+    if (shut) { if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); open(); } return; }
+    if (k === 'Escape') close(true); else if (k === 'ArrowDown') mark(at + 1); else if (k === 'ArrowUp') mark(at - 1);
+    else if (k === 'Enter' || (k === ' ' && e.target === btn)) pick(items()[at]); else return;
+    e.preventDefault();
+  };
+  box.addEventListener('focusout', e => { if (e.relatedTarget && !box.contains(e.relatedTarget)) close(); });
+  document.addEventListener('pointerdown', e => { if (!box.contains(e.target)) close(); });
+  new MutationObserver(sync).observe(sel, { childList: true, attributes: true, attributeFilter: ['disabled'] });
+  sync();
+}
+
 /* ---- draw a page: {tab, title, sub, back:[href,label], buttons, body} ---- */
 function page({ tab, title, sub = '', back, buttons = '', body }) {
   const org = byId('orgs', ME), home = esc(url('users/index.html'));
@@ -84,6 +123,7 @@ function page({ tab, title, sub = '', back, buttons = '', body }) {
     <main class="main-content" id="main">${back ? `<a class="back" href="${esc(back[0])}">&larr; ${back[1]}</a>` : ''}
       <div class="head-row"><div><h1 class="greeting">${title}</h1><p class="greeting-sub">${sub}</p></div><div class="btn-row">${buttons}</div></div>${body}</main></div>
   <nav class="tabbar" aria-label="Tabs">${links('').join('')}</nav><dialog id="dlg"></dialog><div id="toast" role="status"></div>`;
+  document.querySelectorAll('#main select').forEach(customSelect);
   if (param('unsaved')) { toast('Demo: this change was not saved'); const u = new URL(location); u.searchParams.delete('unsaved'); history.replaceState(null, '', u); }
 }
 const notFound = (tab, what) => page({ tab, title: `${what} not found`, back: [url(tab + '/index.html'), 'Back to list'], body: empty('It may have been deleted.') });

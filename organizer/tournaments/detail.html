@@ -5,21 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tournament</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="../assets/theme.css?v=20270102013135">
-<link rel="stylesheet" href="../assets/app.css?v=20270102013135">
+<link rel="stylesheet" href="../assets/theme.css?v=20270102013418">
+<link rel="stylesheet" href="../assets/app.css?v=20270102013418">
 </head>
 <body>
-<script src="../assets/store.js?v=20270102013135"></script>
-<script src="../assets/theme.js?v=20270102013135"></script>
-<script src="../assets/layout.js?v=20270102013135"></script>
+<script src="../assets/store.js?v=20270102013418"></script>
+<script src="../assets/theme.js?v=20270102013418"></script>
+<script src="../assets/layout.js?v=20270102013418"></script>
 <script>
 const id = param('id'), t = mine('tours', id);
 if (!t) notFound('tournaments', 'Tournament'); else {
   const m = mine('modes', t.mode), es = entriesOf(id), team = m.size > 1, done = t.status === 'done' || t.status === 'cancelled', w = team ? 'team' : 'player';
+  const rules = (m.rules || '').split('\n').map(r => r.trim().replace(/^\d+[.)]\s+/, '')).filter(Boolean); // one per line; the list adds its own numbers
   const next = { open: act('live', 'Start match', 'btn-primary'), live: link('tournaments/result.html', { id }, 'Enter results', 'btn-primary'), done: link('tournaments/result.html', { id }, 'See results', 'btn-primary'), cancelled: '' }[t.status];
   page({ tab: 'tournaments', title: esc(t.name), sub: badge(...T_STATUS[t.status]), back: [url('tournaments/index.html'), 'Tournaments'],
     buttons: next + (done ? '' : link('tournaments/room.html', { id }, 'Room details')) + (t.status === 'cancelled' ? '' : link('tournaments/form.html', { id }, 'Edit')) + act('del', 'Delete', 'btn-danger'),
     body: (m.image ? picture(m.image, `${m.name} mode`, 'pic-banner') : '') + info([['ID', t.no], ['Game', esc(mine('games', t.game).name)], ['Mode', esc(m.name)], ['Map', esc(t.map)], ['Start time', fmt(t.start)], ['Registration fee', feeText(t)], ...(t.killTokens ? [['Tokens per kill', t.killTokens]] : []), ...(t.placeTokens ? [['Placement tokens', esc(t.placeTokens.replace(/,/g, ', '))]] : []), ['Slots', `<span class="num">${es.length} of ${t.slots} filled</span>`], ['Room ID', esc(t.room) || 'Not added yet']]) +
+      `<section class="card gap"><h2 class="card-title sec">Rules</h2>${rules.length ? `<ol class="rules">${rules.map(r => `<li>${esc(r)}</li>`).join('')}</ol>` : '<p class="muted">No rules added for this mode.</p>'}</section>` +
       `<div class="head-row"><h2 class="card-title">${team ? 'Teams' : 'Players'}</h2>${done ? '' : link('tournaments/team.html', { id }, 'Add ' + w, 'btn-primary')}</div>` +
       (es.length ? table([...(team ? ['Team'] : []), team ? 'Players' : 'Player', ''], es.map(e => [...(team ? [`<strong>${esc(e.team)}</strong>`] : []), namesOf(e), done ? '' : link('tournaments/team.html', { id, entry: e.id }, 'Edit')])) : empty(`No ${w}s added yet.`)) });
   onAct({

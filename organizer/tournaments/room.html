@@ -5,21 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Room details</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="../assets/theme.css?v=20270102013930">
-<link rel="stylesheet" href="../assets/app.css?v=20270102013930">
+<link rel="stylesheet" href="../assets/theme.css?v=20270102014439">
+<link rel="stylesheet" href="../assets/app.css?v=20270102014439">
 </head>
 <body>
-<script src="../assets/store.js?v=20270102013930"></script>
-<script src="../assets/theme.js?v=20270102013930"></script>
-<script src="../assets/layout.js?v=20270102013930"></script>
+<script src="../assets/store.js?v=20270102014439"></script>
+<script src="../assets/theme.js?v=20270102014439"></script>
+<script src="../assets/layout.js?v=20270102014439"></script>
 <script>
 const id = param('id'), t = mine('tours', id);
 if (!t) notFound('tournaments', 'Tournament'); else if (t.status === 'cancelled') go('tournaments/detail.html', { id }, 'This tournament is cancelled'); else {
   const back = url('tournaments/detail.html', { id });
-  page({ tab: 'tournaments', title: 'Room details', sub: 'Save them here, then copy and send to your players', back: [back, esc(t.name)], buttons: t.room ? act('copy', 'Copy for players') : '',
-    body: form(field('room', 'Room ID', t.room, 'required maxlength="30"') + field('pass', 'Room password', t.pass, 'maxlength="30" autocomplete="off"'), 'Save', back) });
-  onForm(f => { if (!f.room.trim()) return toast('Enter the room ID'); Object.assign(t, { room: f.room.trim(), pass: f.pass.trim() }); save(); go('tournaments/room.html', { id }, 'Room details saved'); });
-  onAct({ copy() { navigator.clipboard.writeText(`${t.name}\n${fmt(t.start)}\nRoom ID: ${t.room}\nPassword: ${t.pass || 'None'}`).then(() => toast('Copied. Paste it in your group.'), () => toast('Could not copy')); } });
+  const isNew = t.status === 'open', digits = 'required inputmode="numeric" pattern="[0-9]+" maxlength="12" title="Numbers only" autocomplete="off"';
+  page({ tab: 'tournaments', title: 'Room details', sub: isNew ? 'Saving these moves the tournament to Ongoing' : 'Copy and send them to your players', back: [back, esc(t.name)], buttons: t.room ? act('copy', 'Copy for players') : '',
+    body: form(field('room', 'Room ID', t.room, digits) + field('key', 'Room key', t.key, digits), isNew ? 'Save and go live' : 'Save changes', back) });
+  document.getElementById('form').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
+  onForm(f => {
+    if (isNew && !entriesOf(id).length) return toast(mine('modes', t.mode).size > 1 ? 'Add at least one team first' : 'Add at least one player first');
+    Object.assign(t, { room: f.room, key: f.key }); if (isNew) t.status = 'live';
+    save(); go('tournaments/detail.html', { id });
+  });
+  onAct({ copy() { navigator.clipboard.writeText(`${t.name}\n${fmt(t.start)}\nRoom ID: ${t.room}\nRoom key: ${t.key}`).then(() => toast('Copied. Paste it in your group.'), () => toast('Could not copy')); } });
 }
 </script>
 </body>

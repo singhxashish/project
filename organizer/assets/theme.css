@@ -180,11 +180,6 @@ input, select, textarea {
     transition: var(--transition);
 }
 
-.nav-link:hover {
-    color: var(--text-primary);
-    background: var(--bg-surface);
-}
-
 .nav-link.active {
     color: var(--accent);
     background: var(--accent-light);
@@ -220,27 +215,12 @@ input, select, textarea {
     z-index: 200;
 }
 
-.nav-item:hover .dropdown-menu {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-}
-
-.nav-item:hover .dropdown-arrow {
-    transform: rotate(180deg);
-}
-
 .dropdown-menu a {
     display: block;
     padding: 0.625rem 1rem;
     color: var(--text-secondary);
     font-size: 0.875rem;
     transition: var(--transition);
-}
-
-.dropdown-menu a:hover {
-    color: var(--text-primary);
-    background: var(--bg-surface);
 }
 
 .dropdown-menu a:first-child {
@@ -280,10 +260,6 @@ input, select, textarea {
     transition: var(--transition);
 }
 
-.theme-btn:hover {
-    color: var(--text-primary);
-}
-
 .theme-btn.active {
     background: var(--bg-primary);
     color: var(--accent);
@@ -306,10 +282,6 @@ input, select, textarea {
     border: 1px solid var(--border-color);
     cursor: pointer;
     transition: var(--transition);
-}
-
-.user-menu:hover {
-    border-color: var(--accent);
 }
 
 .user-avatar {
@@ -343,11 +315,6 @@ input, select, textarea {
     transition: var(--transition);
 }
 
-.btn-logout:hover {
-    background: rgba(239, 68, 68, 0.1);
-    color: var(--danger);
-}
-
 .btn-logout svg {
     width: 18px;
     height: 18px;
@@ -378,10 +345,6 @@ input, select, textarea {
     padding: 1.5rem;
     transition: var(--transition);
     overflow: hidden;
-}
-
-.card:hover {
-    box-shadow: var(--shadow-md);
 }
 
 .card-header {
@@ -417,10 +380,6 @@ input, select, textarea {
     border-radius: 12px;
     padding: 1.25rem;
     transition: var(--transition);
-}
-
-.stat-card:hover {
-    border-color: var(--accent);
 }
 
 .stat-label {
@@ -477,10 +436,6 @@ input, select, textarea {
     transition: var(--transition);
 }
 
-.date-btn:hover {
-    color: var(--text-primary);
-}
-
 .date-btn.active {
     background: var(--bg-primary);
     color: var(--accent);
@@ -511,10 +466,6 @@ input, select, textarea {
 .chart-scroll::-webkit-scrollbar-thumb {
     background: var(--border-color);
     border-radius: 4px;
-}
-
-.chart-scroll::-webkit-scrollbar-thumb:hover {
-    background: var(--text-secondary);
 }
 
 .chart-scroll-inner {
@@ -620,12 +571,6 @@ input, select, textarea {
 
 .bar.previous {
     background: var(--border-color);
-}
-
-.bar:hover {
-    opacity: 0.8;
-    transform: scaleY(1.02);
-    transform-origin: bottom;
 }
 
 .bar-label {
@@ -865,28 +810,14 @@ input, select, textarea {
     color: white;
 }
 
-.btn-primary:hover {
-    background: var(--accent-hover);
-}
-
 .btn-secondary {
     background: var(--bg-surface);
     color: var(--text-primary);
     border: 1px solid var(--border-color);
 }
 
-.btn-secondary:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-}
-
 .btn-ghost {
     color: var(--text-secondary);
-}
-
-.btn-ghost:hover {
-    color: var(--accent);
-    background: var(--accent-light);
 }
 
 /* ===== Form Elements ===== */
@@ -910,10 +841,6 @@ input, select, textarea {
     border-radius: 8px;
     color: var(--text-primary);
     transition: var(--transition);
-}
-
-.form-input:hover {
-    border-color: var(--text-secondary);
 }
 
 .form-input:focus {
@@ -954,10 +881,6 @@ th {
 td {
     font-size: 0.875rem;
     color: var(--text-primary);
-}
-
-tr:hover td {
-    background: var(--bg-surface);
 }
 
 /* ===== Badges ===== */
@@ -1053,10 +976,6 @@ tr:hover td {
     transition: var(--transition);
 }
 
-.footer a:hover {
-    color: var(--accent-hover);
-}
-
 /* ===== Kanban Board ===== */
 .kanban-board {
     display: grid;
@@ -1107,11 +1026,6 @@ tr:hover td {
     padding: 1rem;
     cursor: pointer;
     transition: var(--transition);
-}
-
-.kanban-card:hover {
-    border-color: var(--accent);
-    box-shadow: var(--shadow-md);
 }
 
 .kanban-card-title {
@@ -1207,10 +1121,6 @@ tr:hover td {
     border-bottom: 1px solid var(--border-color);
     cursor: pointer;
     transition: var(--transition);
-}
-
-.message-item:hover {
-    background: var(--bg-surface);
 }
 
 .message-item.active {
@@ -1380,11 +1290,6 @@ tr:hover td {
     color: var(--text-secondary);
     border-radius: 6px;
     transition: var(--transition);
-}
-
-.settings-nav-link:hover {
-    color: var(--text-primary);
-    background: var(--bg-surface);
 }
 
 .settings-nav-link.active {
@@ -1588,10 +1493,6 @@ tr:hover td {
     font-weight: 500;
 }
 
-.login-footer a:hover {
-    color: var(--accent-hover);
-}
-
 .login-theme-toggle {
     position: fixed;
     top: 1.5rem;
@@ -1746,11 +1647,6 @@ tr:hover td {
     transition: var(--transition);
 }
 
-.mobile-menu-close:hover {
-    background: var(--bg-surface);
-    color: var(--text-primary);
-}
-
 .mobile-menu-close svg {
     width: 20px;
     height: 20px;
@@ -1773,11 +1669,6 @@ tr:hover td {
     border-radius: 8px;
     margin-bottom: 0.25rem;
     transition: var(--transition);
-}
-
-.mobile-menu-nav a:hover {
-    background: var(--bg-surface);
-    color: var(--text-primary);
 }
 
 .mobile-menu-nav a.active {
@@ -1811,10 +1702,6 @@ tr:hover td {
     transition: var(--transition);
 }
 
-.mobile-logout-btn:hover {
-    background: rgba(239, 68, 68, 0.2);
-}
-
 .mobile-logout-btn svg {
     width: 20px;
     height: 20px;
@@ -1844,8 +1731,4 @@ tr:hover td {
 ::-webkit-scrollbar-thumb {
     background: var(--border-color);
     border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-    background: var(--text-secondary);
 }

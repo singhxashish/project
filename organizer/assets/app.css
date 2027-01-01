@@ -34,7 +34,6 @@ dialog h2{font-size:1.25rem;margin-bottom:1rem}
 #toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);background:var(--text-primary);color:var(--bg-primary);padding:.65rem 1.1rem;border-radius:8px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:3000;max-width:calc(100vw - 2rem)}
 #toast.on{opacity:1}
 .pick{display:block;width:100%;text-align:left;border:1px solid var(--border-color);border-radius:12px;padding:1rem;margin-bottom:.75rem;color:var(--text-primary);background:var(--bg-primary)}
-.pick:hover{border-color:var(--accent)}
 .pick strong{display:block;font-size:1rem}
 .login-form .btn{width:100%;justify-content:center}
 .back{color:var(--text-secondary);font-size:.875rem;margin-bottom:1rem}
@@ -69,9 +68,7 @@ dialog h2{font-size:1.25rem;margin-bottom:1rem}
 .filters a.active{background:var(--accent-light);border-color:var(--accent);color:var(--text-primary)}
 .back{display:inline-block}
 .list a.rowlink{font-weight:600}
-.list a.rowlink:hover{color:var(--accent-hover)}
 .list tr:has(a.rowlink){cursor:pointer}
-.list tbody tr:has(a.rowlink):hover{background:var(--bg-secondary)}
 @media(max-width:480px){.filters{gap:.25rem}.filters a{padding:.5rem .4rem;font-size:.75rem}}
 /* many columns: the table scrolls sideways on phones */
 .wide .table-container table{min-width:600px}
@@ -79,8 +76,9 @@ dialog h2{font-size:1.25rem;margin-bottom:1rem}
 .icons{display:flex;gap:.35rem}
 .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-surface);color:var(--text-primary)}
 .icon-btn svg{width:18px;height:18px}
-.icon-btn:hover{border-color:var(--accent);color:var(--accent-hover)}
 .icon-btn.danger{color:var(--danger)}
-.icon-btn.danger:hover{border-color:var(--danger)}
 .icon-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wide .table-container table{min-width:720px}
+/* no blue flash when tapping on phones */
+*{-webkit-tap-highlight-color:transparent}
+a,button{touch-action:manipulation}

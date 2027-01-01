@@ -22,11 +22,14 @@ const TABS = [['users', 'Users', 'users'], ['games', 'Games', 'pad'], ['modes', 
 /* ---- links: always carry ?v= so a new version is never served from cache ---- */
 function url(path, params = {}) { const u = new URL(path, BASE); Object.entries({ ...params, v: VER }).forEach(([k, v]) => v && u.searchParams.set(k, v)); return u.href; }
 const param = n => new URLSearchParams(location.search).get(n);
-function go(path, params, msg) { if (msg) try { sessionStorage.setItem('tsaas-flash', msg); } catch (e) {} location.href = url(path, params); }
+/* Nothing is saved, so a page for a record made just now would be empty: go to that section's list instead. */
+function go(path, params = {}) {
+  if (changed) { if (['id', 'game', 'entry'].some(k => params[k] && !SAMPLE_IDS.has(params[k]))) { path = path.split('/')[0] + '/index.html'; params = {}; } params = { ...params, unsaved: 1 }; }
+  location.href = url(path, params);
+}
 
 /* ---- signed-in organizer: only its own records are reachable ---- */
-const ME = session.get('organizer');
-if (!byId('orgs', ME)) location.replace(url('login.html'));
+const ME = 'o1'; // sample organizer until real login exists
 const my = l => db[l].filter(x => x.org === ME);
 const mine = (l, id) => my(l).find(x => x.id === id);
 const drop = (l, id) => { db[l] = db[l].filter(x => !(x.org === ME && x.id === id)); };
@@ -73,7 +76,7 @@ function page({ tab, title, sub = '', back, buttons = '', body }) {
   <div class="mobile-menu"><div class="mobile-menu-header">${logo}<button class="mobile-menu-close" onclick="closeMobileMenu()" aria-label="Close menu">${icon('x')}</button></div>
     <nav class="mobile-menu-nav">${links('').join('')}</nav>
     <div class="mobile-menu-footer"><button class="mobile-logout-btn" data-logout>${icon('out')}Logout</button>${themeToggle()}</div></div>
-  <div class="app-container"><div class="demo-bar">Demo version: data is saved only in this browser</div>
+  <div class="app-container"><div class="demo-bar">Demo version: changes are not saved</div>
     <nav class="top-nav"><div class="nav-container"><div class="nav-left">${logo}<div class="nav-menu">${links('nav-link').map(l => `<div class="nav-item">${l}</div>`).join('')}</div></div>
       <div class="nav-right">${themeToggle()}<div class="user-menu"><div class="user-avatar">${esc(org.name[0])}</div><span class="user-name">${esc(org.name)}</span></div>
       <button class="btn-logout" data-logout aria-label="Logout">${icon('out')}</button>
@@ -81,11 +84,10 @@ function page({ tab, title, sub = '', back, buttons = '', body }) {
     <main class="main-content" id="main">${back ? `<a class="back" href="${esc(back[0])}">&larr; ${back[1]}</a>` : ''}
       <div class="head-row"><div><h1 class="greeting">${title}</h1><p class="greeting-sub">${sub}</p></div><div class="btn-row">${buttons}</div></div>${body}</main></div>
   <nav class="tabbar" aria-label="Tabs">${links('').join('')}</nav><dialog id="dlg"></dialog><div id="toast" role="status"></div>`;
-  let m; try { m = sessionStorage.getItem('tsaas-flash'); sessionStorage.removeItem('tsaas-flash'); } catch (e) {}
-  if (m) toast(m);
+  if (param('unsaved')) { toast('Demo: this change was not saved'); const u = new URL(location); u.searchParams.delete('unsaved'); history.replaceState(null, '', u); }
 }
 const notFound = (tab, what) => page({ tab, title: `${what} not found`, back: [url(tab + '/index.html'), 'Back to list'], body: empty('It may have been deleted.') });
-document.addEventListener('click', e => { if (e.target.closest('[data-logout]')) { session.clear('organizer'); location.href = url('login.html'); } });
+document.addEventListener('click', e => { if (e.target.closest('[data-logout]')) { location.href = url('login.html'); } });
 document.addEventListener('input', e => { if (!e.target.matches('[data-search]')) return; const q = e.target.value.trim().toLowerCase(); document.querySelectorAll('#main tbody tr, #main [data-row]').forEach(r => { r.hidden = !r.textContent.toLowerCase().includes(q); });
   const none = document.getElementById('none'); if (none) none.hidden = !!document.querySelector('#main tbody tr:not([hidden])'); });
 /* tapping anywhere on a list row opens it */

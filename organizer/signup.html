@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Create organization</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=20270102004624">
-<link rel="stylesheet" href="assets/app.css?v=20270102004624">
+<link rel="stylesheet" href="assets/theme.css?v=20270102004925">
+<link rel="stylesheet" href="assets/app.css?v=20270102004925">
 </head>
 <body>
 <div class="login-page"><div class="login-container"><div class="login-card">
@@ -16,15 +16,14 @@
 <div class="form-group"><label class="form-label" for="owner">Your name</label><input id="owner" name="owner" class="form-input" required maxlength="40"></div>
 <button class="btn btn-primary">Create organization</button></form>
 <p class="login-footer gap">Already have one? <a href="login.html">Sign in</a></p>
-<p class="muted">Demo version: no password, and data is saved only in this browser.</p>
+<p class="muted">Demo version: no password, and changes are not saved.</p>
 </div></div></div>
-<script src="assets/store.js?v=20270102004624"></script>
-<script src="assets/theme.js?v=20270102004624"></script>
+<script src="assets/store.js?v=20270102004925"></script>
+<script src="assets/theme.js?v=20270102004925"></script>
 <script>
 document.getElementById('form').onsubmit = e => {
   e.preventDefault(); const f = e.target.elements, name = f.name.value.trim(), owner = f.owner.value.trim(); if (!name || !owner) return;
-  const id = uid(), s = starterGames(id); db.orgs.push({ id, name, owner }); db.games.push(...s.games); db.modes.push(...s.modes); save();
-  session.set('organizer', id); location.href = 'users/index.html';
+  location.href = 'users/index.html?unsaved=1';
 };
 </script>
 </body>

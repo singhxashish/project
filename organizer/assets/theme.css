@@ -1514,7 +1514,7 @@ td {
     }
 }
 
-@media (max-width: 992px) {
+@media (max-width: 760px) {
     .nav-container {
         padding: 0 1rem;
     }
@@ -1568,7 +1568,7 @@ td {
     gap: 1.5rem;
 }
 
-@media (max-width: 992px) {
+@media (max-width: 760px) {
     .settings-grid {
         grid-template-columns: 1fr;
     }
@@ -1712,7 +1712,7 @@ td {
     justify-content: center;
 }
 
-@media (max-width: 992px) {
+@media (max-width: 760px) {
     .mobile-menu-btn {
         display: flex;
     }

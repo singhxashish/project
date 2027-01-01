@@ -39,7 +39,7 @@ dialog h2{font-size:1.25rem;margin-bottom:1rem}
 .back{color:var(--text-secondary);font-size:.875rem;margin-bottom:1rem}
 @media(max-width:480px){.form-2{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media(max-width:992px){.nav-right .theme-toggle,.nav-right .btn-logout{display:none}}
+@media(max-width:760px){.nav-right .theme-toggle,.nav-right .btn-logout{display:none}}
 @media(max-width:480px){.top-nav .brand-sub{display:none}}
 .sec{margin-bottom:1rem}
 [hidden]{display:none!important}
@@ -50,7 +50,7 @@ dialog h2{font-size:1.25rem;margin-bottom:1rem}
   .table-container th,.table-container td{padding:.65rem .5rem}
   .num-input{width:58px;padding:.4rem}
 }
-.form-page{max-width:640px}
+.form-page{max-width:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:.6rem 1.5rem;font-size:.9375rem}
 .kv dt{color:var(--text-secondary)}
 .kv dd{overflow-wrap:anywhere}
@@ -91,3 +91,15 @@ a,button{touch-action:manipulation}
 .cs-list li[aria-selected=true]{background:var(--accent-light);font-weight:600}
 .form-page{overflow:visible}
 .cs-btn{font-size:.9375rem}
+/* desktop mode on phones is 980px wide: keep the full header menu there */
+@media(min-width:761px) and (max-width:1100px){
+  .brand-sub{display:none}
+  .nav-container{padding-left:1.5rem;padding-right:1.5rem}
+  .nav-left{gap:1.25rem}
+  .nav-link{padding-left:.75rem;padding-right:.75rem}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+}
+/* small screens: drawer never taller than the visible screen, logout sits right under the links */
+.mobile-menu{height:auto;top:0;bottom:0;max-height:100dvh;overflow-y:auto}
+.mobile-menu-nav{flex:none}
+html.carbon{color-scheme:dark}

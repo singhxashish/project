@@ -82,8 +82,8 @@ function customSelect(sel) {
   const open = () => {
     list.innerHTML = [...sel.options].map((o, i) => `<li role="option" id="${id}-o${i}" data-i="${i}" aria-selected="${o.selected}">${esc(o.text)}</li>`).join('');
     find.value = ''; find.hidden = sel.options.length <= 8; panel.hidden = false; btn.setAttribute('aria-expanded', 'true');
-    const r = btn.getBoundingClientRect(), bar = document.querySelector('.tabbar').offsetHeight;
-    panel.classList.toggle('up', innerHeight - bar - r.bottom < panel.offsetHeight + 8 && r.top > panel.offsetHeight + 8);
+    const r = btn.getBoundingClientRect();
+    panel.classList.toggle('up', innerHeight - r.bottom < panel.offsetHeight + 8 && r.top > panel.offsetHeight + 8);
     mark(sel.selectedIndex); if (!find.hidden) find.focus();
   };
   const pick = li => { if (!li) return; const i = +li.dataset.i, diff = i !== sel.selectedIndex; sel.selectedIndex = i; sync(); close(true); if (diff) sel.dispatchEvent(new Event('change', { bubbles: true })); };
@@ -122,7 +122,7 @@ function page({ tab, title, sub = '', back, buttons = '', body }) {
       <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open menu">${icon('menu')}</button></div></div></nav>
     <main class="main-content" id="main">${back ? `<a class="back" href="${esc(back[0])}">&larr; ${back[1]}</a>` : ''}
       <div class="head-row"><div><h1 class="greeting">${title}</h1><p class="greeting-sub">${sub}</p></div><div class="btn-row">${buttons}</div></div>${body}</main></div>
-  <nav class="tabbar" aria-label="Tabs">${links('').join('')}</nav><dialog id="dlg"></dialog><div id="toast" role="status"></div>`;
+  <dialog id="dlg"></dialog><div id="toast" role="status"></div>`;
   document.querySelectorAll('#main select').forEach(customSelect);
   if (param('unsaved')) { toast('Demo: this change was not saved'); const u = new URL(location); u.searchParams.delete('unsaved'); history.replaceState(null, '', u); }
 }

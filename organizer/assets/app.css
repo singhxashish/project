@@ -122,3 +122,18 @@ textarea.form-input{display:block;width:100%;line-height:1.6;resize:vertical}
 .result-form .card,.result-form .table-container{overflow:visible}
 .result-form .cs{width:130px}
 .result-form .cs-btn{padding-top:.5rem;padding-bottom:.5rem}
+.secret{-webkit-text-security:disc}
+.secret::placeholder{-webkit-text-security:none}
+.pass-row{display:flex;gap:.5rem}
+.pass-row .form-input{flex:1;min-width:0}
+.pass-row .icon-btn{width:46px;height:auto;flex-shrink:0}
+.pass-row .icon-btn[aria-pressed=true]{border-color:var(--accent);color:var(--accent-hover)}
+.checks{border:0;min-width:0}
+.checks legend{padding:0}
+.check{display:flex;align-items:center;gap:.75rem;padding:.7rem .9rem;margin-bottom:.5rem;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-surface);font-size:.9375rem;cursor:pointer;position:relative}
+.check input{position:absolute;opacity:0;pointer-events:none}
+.tick{display:flex;width:22px;height:22px;flex-shrink:0;border:2px solid var(--text-secondary);border-radius:6px;color:transparent}
+.tick svg{width:18px;height:18px;stroke-width:3.5}
+.check input:checked+.tick{background:var(--accent);border-color:var(--accent);color:#0b2530}
+.check:has(input:checked){border-color:var(--accent)}
+.check:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}

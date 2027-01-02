@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verify OTP</title>
+<script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
+<link rel="stylesheet" href="assets/theme.css?v=20270102162326">
+<link rel="stylesheet" href="assets/app.css?v=20270102162326">
+</head>
+<body>
+<script src="assets/store.js?v=20270102162326"></script>
+<script src="assets/theme.js?v=20270102162326"></script>
+<script src="assets/layout.js?v=20270102162326"></script>
+<script src="assets/auth.js?v=20270102162326"></script>
+<script>
+const reset = param('for') !== 'signup';
+authPage({ title: 'Verify OTP', sub: reset ? 'If this email has an account, a 6-digit code is on its way' : 'Enter the 6-digit code sent to your email',
+  body: authForm(`<div class="otp" role="group" aria-label="6-digit code">${Array.from({ length: 6 }, (_, i) => `<input class="form-input" inputmode="numeric" maxlength="6" aria-label="Digit ${i + 1}"${i ? '' : ' autocomplete="one-time-code"'}>`).join('')}</div>`, 'Verify') +
+    '<p class="login-footer auth-foot">No code? <button type="button" class="link-btn" id="resend"></button></p>',
+  foot: reset ? authLink('forgot-password.html', 'Change email') : authLink('signup.html', 'Back') });
+
+const boxes = [...document.querySelectorAll('.otp input')], code = () => boxes.map(b => b.value).join('');
+const fill = (i, digits) => { [...digits].slice(0, 6 - i).forEach((d, n) => { boxes[i + n].value = d; }); boxes[Math.min(i + digits.length, 5)].focus(); };
+boxes.forEach((b, i) => {
+  b.onfocus = () => b.select();
+  b.oninput = () => { const d = b.value.replace(/\D/g, ''); b.value = ''; if (d) fill(d.length === 6 ? 0 : i, d); }; // typing, paste and SMS autofill
+  b.onkeydown = e => { if (e.key === 'Backspace' && !b.value && i) { e.preventDefault(); boxes[i - 1].value = ''; boxes[i - 1].focus(); } else if (e.key === 'ArrowLeft' && i) { e.preventDefault(); boxes[i - 1].focus(); } else if (e.key === 'ArrowRight' && i < 5) { e.preventDefault(); boxes[i + 1].focus(); } };
+});
+boxes[0].focus();
+
+const again = document.getElementById('resend'); let left, timer;
+const tick = () => { again.disabled = left > 0; again.textContent = left > 0 ? `Resend in ${left}s` : 'Resend code'; if (left-- <= 0) clearInterval(timer); };
+const wait = () => { left = 30; clearInterval(timer); timer = setInterval(tick, 1000); tick(); };
+again.onclick = () => { boxes.forEach(b => { b.value = ''; }); boxes[0].focus(); wait(); toast('A new code was sent (demo)'); };
+wait();
+onForm(() => { if (code().length < 6) { boxes.find(b => !b.value).focus(); return toast('Enter all 6 digits'); } go(reset ? 'reset-password.html' : 'dashboard.html'); });
+</script>
+</body>
+</html>

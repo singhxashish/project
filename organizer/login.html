@@ -3,24 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Organizer login</title>
+<title>Login</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=20270102161856">
-<link rel="stylesheet" href="assets/app.css?v=20270102161856">
+<link rel="stylesheet" href="assets/theme.css?v=20270102162326">
+<link rel="stylesheet" href="assets/app.css?v=20270102162326">
 </head>
 <body>
-<div class="login-page"><div class="login-container"><div class="login-card">
-<div class="login-header"><div class="login-logo"><div class="logo-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></div><span>Battly</span></div><h1 class="login-title">Organizer login</h1><p class="login-subtitle">Choose your organization</p></div>
-<div id="list"></div>
-<p class="login-footer gap">New here? <a href="signup.html">Create an organization</a></p>
-<p class="muted">Demo version: no password, and changes are not saved.</p>
-</div></div></div>
-<script src="assets/store.js?v=20270102161856"></script>
-<script src="assets/theme.js?v=20270102161856"></script>
+<script src="assets/store.js?v=20270102162326"></script>
+<script src="assets/theme.js?v=20270102162326"></script>
+<script src="assets/layout.js?v=20270102162326"></script>
+<script src="assets/auth.js?v=20270102162326"></script>
 <script>
-const list = document.getElementById('list');
-list.innerHTML = db.orgs.map(o => `<button class="pick" data-org="${esc(o.id)}"><strong>${esc(o.name)}</strong><span class="muted">${esc(o.owner)}</span></button>`).join('');
-list.onclick = e => { const o = e.target.closest('[data-org]'); if (o) { location.href = 'dashboard.html'; } };
+authPage({ title: 'Login', sub: 'Organizer panel',
+  body: authForm(emailField() + passField('password', 'Password', 'required') + `<p class="auth-forgot">${authLink('forgot-password.html', 'Forgot password?')}</p>`, 'Login'),
+  foot: `New here? ${authLink('signup.html', 'Create an organization')}` });
+if (param('reset')) toast('Password changed. Login with the new one.');
+onForm(() => go('dashboard.html'));
 </script>
 </body>
 </html>

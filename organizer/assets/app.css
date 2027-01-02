@@ -161,3 +161,12 @@ section>.set-row:last-child{padding-bottom:0;margin-bottom:0;border-bottom:0}
 .rich>:first-child{margin-top:0}
 .rich p,.rich ul{margin-bottom:1rem}
 .rich ul{padding-left:1.4rem;list-style:disc}
+.auth-btn{width:100%;justify-content:center;margin-top:.25rem}
+.auth-foot{margin-top:1.25rem;text-align:center}
+.auth-note{text-align:center;margin-top:1.25rem;font-size:.8125rem}
+.auth-forgot{text-align:right;margin:-.5rem 0 1rem;font-size:.875rem}
+.auth-forgot a,.auth-foot a,.link-btn{color:var(--accent-hover);font-weight:500}
+.link-btn{font:inherit;font-weight:500;background:none;border:0;padding:.25rem;cursor:pointer}
+.link-btn:disabled{color:var(--text-secondary);cursor:default}
+.otp{display:grid;grid-template-columns:repeat(6,1fr);gap:.5rem;margin-bottom:1.25rem}
+.otp input{text-align:center;font-size:1.375rem;font-weight:600;padding:.7rem 0;min-width:0}

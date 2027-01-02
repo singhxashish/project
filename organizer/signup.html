@@ -5,26 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Create organization</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=20270102161856">
-<link rel="stylesheet" href="assets/app.css?v=20270102161856">
+<link rel="stylesheet" href="assets/theme.css?v=20270102162326">
+<link rel="stylesheet" href="assets/app.css?v=20270102162326">
 </head>
 <body>
-<div class="login-page"><div class="login-container"><div class="login-card">
-<div class="login-header"><div class="login-logo"><div class="logo-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></div><span>Battly</span></div><h1 class="login-title">Create organization</h1><p class="login-subtitle">Set up your organizer account</p></div>
-<form class="login-form" id="form">
-<div class="form-group"><label class="form-label" for="name">Organization name</label><input id="name" name="name" class="form-input" required maxlength="40"></div>
-<div class="form-group"><label class="form-label" for="owner">Your name</label><input id="owner" name="owner" class="form-input" required maxlength="40"></div>
-<button class="btn btn-primary">Create organization</button></form>
-<p class="login-footer gap">Already have one? <a href="login.html">Sign in</a></p>
-<p class="muted">Demo version: no password, and changes are not saved.</p>
-</div></div></div>
-<script src="assets/store.js?v=20270102161856"></script>
-<script src="assets/theme.js?v=20270102161856"></script>
+<script src="assets/store.js?v=20270102162326"></script>
+<script src="assets/theme.js?v=20270102162326"></script>
+<script src="assets/layout.js?v=20270102162326"></script>
+<script src="assets/auth.js?v=20270102162326"></script>
 <script>
-document.getElementById('form').onsubmit = e => {
-  e.preventDefault(); const f = e.target.elements, name = f.name.value.trim(), owner = f.owner.value.trim(); if (!name || !owner) return;
-  location.href = 'dashboard.html?unsaved=1';
-};
+authPage({ title: 'Create organization', sub: 'Set up your organizer account',
+  body: authForm(field('name', 'Organization name', '', 'required maxlength="40"') + field('owner', 'Your name', '', 'required maxlength="40" autocomplete="name"') + emailField() + passField('password', 'Password', 'required minlength="8" placeholder="At least 8 characters"'), 'Create organization'),
+  foot: `Already have one? ${authLink('login.html', 'Login')}` });
+onForm(f => {
+  if (!f.name.trim() || !f.owner.trim()) return toast('Enter both names');
+  if (!f.password.trim()) return toast('Enter a real password');
+  go('verify-otp.html', { for: 'signup' });
+});
 </script>
 </body>
 </html>

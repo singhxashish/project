@@ -80,7 +80,8 @@ function decideRedemption(r, approve, then) {
   const u = mine('users', r.user), name = esc(u?.name ?? 'Deleted user'), tokens = plural(r.tokens, 'token');
   if (approve && !u) return toast('This user no longer exists');
   if (approve && freeTokens(r.user) < r.tokens) return toast(`Not enough tokens. ${u.name} has ${freeTokens(r.user)} left.`);
-  confirmBox(approve ? `Approve ${tokens}?` : `Reject ${tokens}?`, approve ? `${tokens} will be taken from ${name}. This cannot be undone.` : `${name} keeps the tokens. This cannot be undone.`, approve ? 'Approve' : 'Reject', 'Go back', () => {
+  confirmBox(approve ? `Approve ${tokens}?` : `Reject ${tokens}?`, approve ? `${r.method === 'upi' ? `Pay ${name} on UPI ID <strong>${esc(r.upi)}</strong> first. ` : ''}${tokens} will be taken from ${name}. This cannot be undone.${r.method === 'play' ? `</p>${field('code', 'Google Play code for this user', '', 'required maxlength="24" pattern="[A-Za-z0-9\\-]{16,24}" title="16 to 24 letters and numbers" autocomplete="off" autocapitalize="characters"')}<p>` : ''}` : `${name} keeps the tokens. This cannot be undone.`, approve ? 'Approve' : 'Reject', 'Go back', () => {
+    if (approve && r.method === 'play') { const code = document.getElementById('f-code'); if (!code.reportValidity()) return; r.code = code.value.toUpperCase(); }
     r.status = approve ? 'approved' : 'rejected'; r.decidedAt = new Date().toISOString();
     if (approve) db.txns.push({ id: uid(), no: Math.max(...db.txns.map(x => x.no), 5000) + 1, org: ME, user: r.user, type: 'redeem', tour: '', amount: r.tokens, unit: 'tokens', at: r.decidedAt, status: 'done' });
     save(); then();

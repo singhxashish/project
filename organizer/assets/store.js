@@ -21,8 +21,9 @@ function seed() {
   const txns = [x(1, 'u1', 'play', '', 100, 'tokens', -96, 'done'), x(2, 'u2', 'play', '', 50, 'tokens', -90, 'done'), x(3, 'u2', 'earned', 't3', 19, 'tokens', -46, 'done'), x(4, 'u1', 'earned', 't3', 18, 'tokens', -46, 'done'),
     x(5, 'u4', 'earned', 't3', 12, 'tokens', -46, 'done'), x(6, 'u5', 'fee', 't1', 50, 'inr', -6, 'failed'), x(7, 'u1', 'fee', 't1', 50, 'inr', -5, 'done'), x(8, 'u3', 'fee', 't1', 50, 'inr', -2, 'pending'), x(9, 'u1', 'redeem', '', 5, 'tokens', -20, 'done')];
   // users ask to redeem earned tokens; the organizer approves or rejects
-  const r = (n, user, tokens, h, status, decided) => ({ id: 'r' + n, no: 7000 + n, org, user, tokens, at: at(h), status, decidedAt: decided ? at(decided) : '' });
-  const redemptions = [r(1, 'u1', 5, -24, 'approved', -20), r(2, 'u4', 50, -22, 'rejected', -19), r(3, 'u2', 10, -4, 'pending'), r(4, 'u1', 10, -1, 'pending')];
+  // method 'upi' carries the user's UPI ID; 'play' gets a Google Play code from the organizer on approval
+  const r = (n, user, method, tokens, h, status, decided, code = '') => ({ id: 'r' + n, no: 7000 + n, org, user, method, upi: method === 'upi' ? `demo${user}@upi` : '', code, tokens, at: at(h), status, decidedAt: decided ? at(decided) : '' });
+  const redemptions = [r(1, 'u1', 'play', 5, -24, 'approved', -20, 'DEMO-0000-0000-0001'), r(2, 'u4', 'upi', 50, -22, 'rejected', -19), r(3, 'u2', 'upi', 10, -4, 'pending'), r(4, 'u1', 'play', 10, -1, 'pending')];
   const t = (id, name, mode, h, status, room = '', key = '') => ({ id, org, name, game: g, mode: mode.id, map: 'Bermuda', slots: 48 / mode.size, start: at(h), status, room, key, stream: '', fee: 0, killTokens: 1, placeTokens: PLACE_TOKENS });
   let n = 0;
   const e = (tour, team, users, rank = 0, kills = 0) => ({ id: 'e' + ++n, org, tour, team, users, rank, kills });
@@ -54,5 +55,6 @@ const fmt = iso => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month
 const T_STATUS = { open: ['Upcoming', 'blue'], live: ['Ongoing', 'green'], done: ['Completed', 'orange'], cancelled: ['Cancelled', 'red'] };
 const X_STATUS = { pending: ['Pending', 'orange'], done: ['Completed', 'green'], failed: ['Failed', 'red'] };
 const X_TYPE = { fee: 'Registration fee', earned: 'Tokens earned', play: 'Play tokens added', redeem: 'Tokens redeemed' };
+const R_METHOD = { upi: 'UPI', play: 'Google Play Code' };
 const R_STATUS = { pending: ['Pending', 'orange'], approved: ['Approved', 'green'], rejected: ['Rejected', 'red'] };
 const badge = (t, c) => `<span class="badge badge-${c}">${t}</span>`;

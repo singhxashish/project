@@ -22,7 +22,7 @@ const I = {
 };
 const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${I[n]}</svg>`;
 
-const TABS = [['users', 'Users', 'users'], ['hosts', 'Hosts', 'host'], ['games', 'Games', 'pad'], ['modes', 'Modes', 'gear'], ['tournaments', 'Tournaments', 'cup'], ['transactions', 'Transactions', 'swap'], ['redemptions', 'Redemptions', 'gift']];
+const TABS = [['dashboard', 'Dashboard', 'home'], ['users', 'Users', 'users'], ['hosts', 'Hosts', 'host'], ['games', 'Games', 'pad'], ['modes', 'Modes', 'gear'], ['tournaments', 'Tournaments', 'cup'], ['transactions', 'Transactions', 'swap'], ['redemptions', 'Redemptions', 'gift']];
 
 /* ---- links: always carry ?v= so a new version is never served from cache ---- */
 function url(path, params = {}) { const u = new URL(path, BASE); Object.entries({ ...params, v: VER }).forEach(([k, v]) => v && u.searchParams.set(k, v)); return u.href; }
@@ -149,8 +149,8 @@ function customSelect(sel) {
 
 /* ---- draw a page: {tab, title, sub, back:[href,label], buttons, body} ---- */
 function page({ tab, title, sub = '', back, buttons = '', body }) {
-  const org = byId('orgs', ME), home = esc(url('users/index.html'));
-  const links = cls => TABS.map(([t, l, i]) => `<a href="${esc(url(t + '/index.html'))}" class="${cls}${t === tab ? ' active' : ''}"${t === tab ? ' aria-current="page"' : ''}>${icon(i)}${l}</a>`);
+  const org = byId('orgs', ME), home = esc(url('dashboard.html'));
+  const links = cls => TABS.map(([t, l, i]) => `<a href="${esc(url(t === 'dashboard' ? 'dashboard.html' : t + '/index.html'))}" class="${cls}${t === tab ? ' active' : ''}"${t === tab ? ' aria-current="page"' : ''}>${icon(i)}${l}</a>`);
   const logo = `<a href="${home}" class="logo"><div class="logo-icon">${icon('cup')}</div>${APP_NAME}<span class="brand-sub">Organizer</span></a>`;
   document.title = `${title} - ${APP_NAME}`;
   document.body.innerHTML = `

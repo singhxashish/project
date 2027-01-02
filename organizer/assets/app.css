@@ -137,3 +137,8 @@ textarea.form-input{display:block;width:100%;line-height:1.6;resize:vertical}
 .check input:checked+.tick{background:var(--accent);border-color:var(--accent);color:#0b2530}
 .check:has(input:checked){border-color:var(--accent)}
 .check:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.game-box{margin-bottom:.75rem}
+.game-box>.check{font-weight:600}
+.game-box>.check .muted{font-weight:400}
+.mode-list{margin-left:1.6rem;padding-left:.9rem;border-left:2px solid var(--border-color)}
+.check:has(input:disabled){opacity:.55;cursor:default}

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings</title>
+<script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
+<link rel="stylesheet" href="assets/theme.css?v=20270102160110">
+<link rel="stylesheet" href="assets/app.css?v=20270102160110">
+</head>
+<body>
+<script src="assets/store.js?v=20270102160110"></script>
+<script src="assets/theme.js?v=20270102160110"></script>
+<script src="assets/layout.js?v=20270102160110"></script>
+<script>
+const s = settingsOf();
+const sec = (title, body) => `<section class="card gap"><h2 class="card-title sec">${title}</h2>${body}</section>`;
+const sw = (n, label, note) => `<div class="set-row">${switchRow(n, label, s[n])}<p class="muted">${note}</p></div>`;
+const social = [['instagram', 'Instagram'], ['youtube', 'YouTube'], ['discord', 'Discord'], ['telegram', 'Telegram']];
+page({ tab: 'settings', title: 'Settings', sub: 'These apply to your whole organization',
+  body: '<form id="form">' +
+    sec('General', sw('signupOn', 'New user signup', 'New players can create an account') + sw('joinOn', 'Tournament registration', 'Players can join upcoming tournaments') + sw('maintenanceOn', 'Maintenance mode', 'Players see a "back soon" page. You and your hosts can still work.')) +
+    sec('Redemptions', sw('redeemOn', 'Redemptions', 'Players can redeem their earned tokens') +
+      `<div id="redeem-box">${sw('upiOn', 'UPI', 'Players can choose UPI')}${sw('playOn', 'Google Play Code', 'Players can choose a Google Play code')}<div class="form-2">${field('tokenValue', 'Value of 1 token (₹)', s.tokenValue, 'type="number" inputmode="decimal" required min="0.01" max="1000" step="0.01"')}${field('minTokens', 'Minimum tokens to redeem', s.minTokens, 'type="number" inputmode="numeric" required min="1" max="100000"')}</div></div>`) +
+    sec('Support', `<div class="form-2">${field('supportEmail', 'Support email', s.supportEmail, 'type="email" required maxlength="100" autocomplete="off"')}${field('whatsapp', 'WhatsApp number (optional)', s.whatsapp, 'inputmode="numeric" pattern="[0-9]{10,15}" maxlength="15" title="10 to 15 digits, numbers only" placeholder="e.g. 919876543210" autocomplete="off"')}</div>`) +
+    sec('Social links (optional)', `<div class="form-2">${social.map(([k, l]) => field(k, l, s[k], 'inputmode="url" maxlength="300" placeholder="Paste the link" autocomplete="off"')).join('')}</div>`) +
+    '<button class="btn btn-primary">Save settings</button></form>' });
+
+const el = document.getElementById('form').elements, box = document.getElementById('redeem-box');
+const sync = () => { box.hidden = !el.redeemOn.checked; box.querySelectorAll('input').forEach(x => { x.disabled = box.hidden; }); };
+el.redeemOn.addEventListener('change', sync); sync();
+onForm(f => {
+  const v = { signupOn: !!f.signupOn, joinOn: !!f.joinOn, maintenanceOn: !!f.maintenanceOn, redeemOn: !!f.redeemOn, supportEmail: f.supportEmail.trim().toLowerCase(), whatsapp: f.whatsapp };
+  if (v.redeemOn) { // switched off: the earlier redemption settings stay as they were
+    Object.assign(v, { upiOn: !!f.upiOn, playOn: !!f.playOn, tokenValue: +f.tokenValue, minTokens: +f.minTokens });
+    if (!v.upiOn && !v.playOn) return toast('Keep at least one redemption method on');
+  }
+  for (const [k, l] of social) { v[k] = webLink(f[k]); if (v[k] === null) return toast(`Enter a valid ${l} link`); }
+  Object.assign(s, v); save(); go('settings.html');
+});
+</script>
+</body>
+</html>

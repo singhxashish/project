@@ -24,10 +24,12 @@ function seed() {
   // method 'upi' carries the user's UPI ID; 'play' gets a Google Play code from the organizer on approval
   const r = (n, user, method, tokens, h, status, decided, code = '', ref = '') => ({ id: 'r' + n, no: 7000 + n, org, user, method, upi: method === 'upi' ? `demo${user}@upi` : '', code, ref, reason: status === 'rejected' ? 'You do not have enough tokens' : '', tokens, at: at(h), status, decidedAt: decided ? at(decided) : '' });
   const redemptions = [r(1, 'u1', 'play', 5, -24, 'approved', -20, 'DEMO-0000-0000-0001'), r(2, 'u4', 'upi', 50, -22, 'rejected', -19), r(5, 'u2', 'upi', 4, -30, 'approved', -28, '', '000000000001'), r(3, 'u2', 'upi', 10, -4, 'pending'), r(4, 'u1', 'play', 10, -1, 'pending')];
+  const settings = [{ id: 's1', org, signupOn: true, joinOn: true, maintenanceOn: false, redeemOn: true, upiOn: true, playOn: true, tokenValue: 1, minTokens: 5,
+    supportEmail: 'support@example.com', whatsapp: '', instagram: '', youtube: '', discord: '', telegram: '' }];
   const t = (id, name, mode, h, status, room = '', key = '') => ({ id, org, name, game: g, mode: mode.id, map: 'Bermuda', slots: 48 / mode.size, start: at(h), status, room, key, stream: '', fee: 0, killTokens: 1, placeTokens: PLACE_TOKENS });
   let n = 0;
   const e = (tour, team, users, rank = 0, kills = 0) => ({ id: 'e' + ++n, org, tour, team, users, rank, kills });
-  return { orgs: [{ id: org, name: 'Demo Org', owner: 'Demo Organizer', email: 'organizer@example.com', logo: '' }], ...s, users, hosts, txns, redemptions,
+  return { orgs: [{ id: org, name: 'Demo Org', owner: 'Demo Organizer', email: 'organizer@example.com', logo: '' }], ...s, users, hosts, txns, redemptions, settings,
     tours: [t('t1', 'Weekend Duo Cup', duo, 20, 'open'), t('t2', 'Solo Rush', solo, 1, 'live', '55512345', '4821'), t('t3', 'Season Opener', solo, -48, 'done', '55498761', '7305'), t('t4', 'Night Squad Cup', s.modes[2], -72, 'cancelled')],
     entries: [e('t1', 'Team One', ['u1', 'u2']), e('t2', '', ['u1']), e('t2', '', ['u3']), e('t3', '', ['u2'], 1, 7), e('t3', '', ['u1'], 2, 9), e('t3', '', ['u4'], 3, 4)] };
 }

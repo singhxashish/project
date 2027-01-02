@@ -19,11 +19,12 @@ const I = {
   swap:'<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>',
   gift:'<path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9S8 9 7 7s1-4 3-3 2 5 2 5M12 9s4 0 5-2-1-4-3-3-2 5-2 5"/>',
   person:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="7"/>',
   menu:'<path d="M3 6h18M3 12h18M3 18h18"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>'
 };
 const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${I[n]}</svg>`;
 
-const TABS = [['dashboard', 'Dashboard', 'home'], ['users', 'Users', 'users'], ['hosts', 'Hosts', 'host'], ['games', 'Games', 'pad'], ['modes', 'Modes', 'gear'], ['tournaments', 'Tournaments', 'cup'], ['transactions', 'Transactions', 'swap'], ['redemptions', 'Redemptions', 'gift'], ['profile', 'Profile', 'person']];
+const TABS = [['dashboard', 'Dashboard', 'home'], ['users', 'Users', 'users'], ['hosts', 'Hosts', 'host'], ['games', 'Games', 'pad'], ['modes', 'Modes', 'gear'], ['tournaments', 'Tournaments', 'cup'], ['transactions', 'Transactions', 'swap'], ['redemptions', 'Redemptions', 'gift'], ['settings', 'Settings', 'cog'], ['profile', 'Profile', 'person']];
 
 /* ---- links: always carry ?v= so a new version is never served from cache ---- */
 function url(path, params = {}) { const u = new URL(path, BASE); Object.entries({ ...params, v: VER }).forEach(([k, v]) => v && u.searchParams.set(k, v)); return u.href; }
@@ -46,6 +47,10 @@ const tokensOf = (t, e) => (e.rank > 0 ? +t.placeTokens.split(',')[e.rank - 1] |
 const userTokens = id => my('entries').filter(e => e.users.includes(id)).reduce((n, e) => { const t = mine('tours', e.tour); return n + (t.status === 'done' ? tokensOf(t, e) : 0); }, 0);
 const amountOf = x => x.unit === 'inr' ? `₹${x.amount.toLocaleString('en-IN')}` : `${x.type === 'redeem' ? '-' : '+'}${x.amount.toLocaleString('en-IN')} tokens`;
 // earned tokens still free to redeem
+const settingsOf = () => my('settings')[0];
+const rupees = tokens => '₹' + (tokens * settingsOf().tokenValue).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+// a typed web link as a full https link; '' stays '', anything that is not a real link gives null
+const webLink = v => { v = v.trim(); if (!v) return ''; if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v; try { const u = new URL(v); return /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u.href : null; } catch (e) { return null; } };
 const freeTokens = id => userTokens(id) - my('redemptions').filter(r => r.user === id && r.status === 'approved').reduce((n, r) => n + r.tokens, 0);
 const hasTokens = t => !!(t.killTokens || t.placeTokens);
 const namesOf = e => e.users.map(u => esc(mine('users', u).name)).join(', ');
@@ -87,8 +92,8 @@ function decideRedemption(r, approve, then) {
   // what the organizer must enter to approve: UPI payment reference, or the Google Play code
   const proof = r.method === 'upi'
     ? field('proof', 'UPI reference number (UTR)', '', 'required inputmode="numeric" maxlength="12" pattern="[0-9]{12}" title="12 digits" placeholder="12 digits" autocomplete="off"')
-    : field('proof', 'Google Play code for this user', '', 'required maxlength="24" pattern="[A-Za-z0-9\\-]{16,24}" title="16 to 24 letters and numbers" autocomplete="off" autocapitalize="characters"');
-  confirmBox(approve ? `Approve ${tokens}?` : `Reject ${tokens}?`, approve ? `${r.method === 'upi' ? `Pay ${name} on UPI ID <strong>${esc(r.upi)}</strong> first. ` : ''}${tokens} will be taken from ${name}. This cannot be undone.</p>${proof}<p>` : `${name} keeps the tokens. This cannot be undone.</p>${field('reason', 'Reason for rejecting', '', 'required maxlength="200" placeholder="e.g. Wrong UPI ID" autocomplete="off"')}<p>`, approve ? 'Approve' : 'Reject', 'Go back', () => {
+    : field('proof', `Google Play code of ${rupees(r.tokens)}`, '', 'required maxlength="24" pattern="[A-Za-z0-9\\-]{16,24}" title="16 to 24 letters and numbers" autocomplete="off" autocapitalize="characters"');
+  confirmBox(approve ? `Approve ${tokens}?` : `Reject ${tokens}?`, approve ? `${r.method === 'upi' ? `Pay <strong>${rupees(r.tokens)}</strong> to ${name} on UPI ID <strong>${esc(r.upi)}</strong> first. ` : ''}${tokens} will be taken from ${name}. This cannot be undone.</p>${proof}<p>` : `${name} keeps the tokens. This cannot be undone.</p>${field('reason', 'Reason for rejecting', '', 'required maxlength="200" placeholder="e.g. Wrong UPI ID" autocomplete="off"')}<p>`, approve ? 'Approve' : 'Reject', 'Go back', () => {
     if (approve) {
       const el = document.getElementById('f-proof'), key = r.method === 'upi' ? 'ref' : 'code', v = el.value.trim().toUpperCase();
       el.setCustomValidity(v && my('redemptions').some(x => x !== r && x[key] === v) ? 'Already used for another redemption' : ''); // one payment or code, one request
@@ -154,7 +159,7 @@ function customSelect(sel) {
 /* ---- draw a page: {tab, title, sub, back:[href,label], buttons, body} ---- */
 function page({ tab, title, sub = '', back, buttons = '', body }) {
   const org = byId('orgs', ME), home = esc(url('dashboard.html'));
-  const links = cls => TABS.map(([t, l, i]) => `<a href="${esc(url(t === 'dashboard' || t === 'profile' ? t + '.html' : t + '/index.html'))}" class="${cls}${t === tab ? ' active' : ''}"${t === tab ? ' aria-current="page"' : ''}>${icon(i)}${l}</a>`);
+  const links = cls => TABS.map(([t, l, i]) => `<a href="${esc(url(['dashboard', 'settings', 'profile'].includes(t) ? t + '.html' : t + '/index.html'))}" class="${cls}${t === tab ? ' active' : ''}"${t === tab ? ' aria-current="page"' : ''}>${icon(i)}${l}</a>`);
   const logo = `<a href="${home}" class="logo"><div class="logo-icon">${icon('cup')}</div>${APP_NAME}<span class="brand-sub">Organizer</span></a>`;
   document.title = `${title} - ${APP_NAME}`;
   document.body.innerHTML = `

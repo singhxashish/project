@@ -37,6 +37,8 @@ const drop = (l, id) => { db[l] = db[l].filter(x => !(x.org === ME && x.id === i
 const entriesOf = t => my('entries').filter(e => e.tour === t);
 // token values live on the tournament; 0 or '' means that kind is off
 const tokensOf = (t, e) => (e.rank > 0 ? +t.placeTokens.split(',')[e.rank - 1] || 0 : 0) + e.kills * t.killTokens;
+// everything a user has earned in completed tournaments
+const userTokens = id => my('entries').filter(e => e.users.includes(id)).reduce((n, e) => { const t = mine('tours', e.tour); return n + (t.status === 'done' ? tokensOf(t, e) : 0); }, 0);
 const hasTokens = t => !!(t.killTokens || t.placeTokens);
 const namesOf = e => e.users.map(u => esc(mine('users', u).name)).join(', ');
 

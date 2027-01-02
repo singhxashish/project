@@ -27,7 +27,7 @@ function seed() {
   const t = (id, name, mode, h, status, room = '', key = '') => ({ id, org, name, game: g, mode: mode.id, map: 'Bermuda', slots: 48 / mode.size, start: at(h), status, room, key, stream: '', fee: 0, killTokens: 1, placeTokens: PLACE_TOKENS });
   let n = 0;
   const e = (tour, team, users, rank = 0, kills = 0) => ({ id: 'e' + ++n, org, tour, team, users, rank, kills });
-  return { orgs: [{ id: org, name: 'Demo Org', owner: 'Demo Organizer' }], ...s, users, hosts, txns, redemptions,
+  return { orgs: [{ id: org, name: 'Demo Org', owner: 'Demo Organizer', email: 'organizer@example.com', logo: '' }], ...s, users, hosts, txns, redemptions,
     tours: [t('t1', 'Weekend Duo Cup', duo, 20, 'open'), t('t2', 'Solo Rush', solo, 1, 'live', '55512345', '4821'), t('t3', 'Season Opener', solo, -48, 'done', '55498761', '7305'), t('t4', 'Night Squad Cup', s.modes[2], -72, 'cancelled')],
     entries: [e('t1', 'Team One', ['u1', 'u2']), e('t2', '', ['u1']), e('t2', '', ['u3']), e('t3', '', ['u2'], 1, 7), e('t3', '', ['u1'], 2, 9), e('t3', '', ['u4'], 3, 4)] };
 }

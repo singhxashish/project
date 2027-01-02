@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Host form</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="../assets/theme.css?v=20270102155321">
-<link rel="stylesheet" href="../assets/app.css?v=20270102155321">
+<link rel="stylesheet" href="../assets/theme.css?v=20270102155846">
+<link rel="stylesheet" href="../assets/app.css?v=20270102155846">
 </head>
 <body>
-<script src="../assets/store.js?v=20270102155321"></script>
-<script src="../assets/theme.js?v=20270102155321"></script>
-<script src="../assets/layout.js?v=20270102155321"></script>
+<script src="../assets/store.js?v=20270102155846"></script>
+<script src="../assets/theme.js?v=20270102155846"></script>
+<script src="../assets/layout.js?v=20270102155846"></script>
 <script>
 const id = param('id'), h = mine('hosts', id), list = url('hosts/index.html'), modes = my('modes');
 const check = (name, value, on, label, note = '') => `<label class="check"><input type="checkbox" name="${name}" value="${esc(value)}"${on ? ' checked' : ''}><span class="tick">${icon('tick')}</span><span>${label}${note ? ` <span class="muted">${note}</span>` : ''}</span></label>`;
@@ -19,8 +19,7 @@ if (id && !h) notFound('hosts', 'Host'); else {
   page({ tab: 'hosts', title: h ? 'Update host' : 'Create host', back: [list, 'Hosts'],
     body: form(field('name', 'Name', h?.name, 'required maxlength="40"') +
       field('email', 'Email', h?.email, 'type="email" required maxlength="100" autocomplete="off"') +
-      // plain text input with hidden letters: this is the host's password, so the organizer's browser should not offer to save it
-      `<div class="form-group"><label class="form-label" for="f-password">${h ? 'New password (leave empty to keep the old one)' : 'Password'}</label><div class="pass-row"><input id="f-password" name="password" class="form-input secret" ${h ? '' : 'required'} minlength="8" maxlength="64" placeholder="At least 8 characters" autocomplete="off" autocapitalize="none" spellcheck="false"><button type="button" class="icon-btn" data-act="showPass" title="Show password" aria-label="Show password" aria-pressed="false">${icon('eye')}</button></div></div>` +
+      passField('password', h ? 'New password (leave empty to keep the old one)' : 'Password', `${h ? '' : 'required'} minlength="8" placeholder="At least 8 characters"`) +
       `<fieldset class="form-group checks"><legend class="form-label">Access</legend>${my('games').length ? my('games').map(g => `<div class="game-box">${check('games', g.id, h?.games.includes(g.id), esc(g.name), 'Full game, new modes too')}<div class="mode-list">${modes.filter(m => m.game === g.id).map(m => check('modes', m.id, h?.modes.includes(m.id), esc(m.name))).join('') || '<p class="muted">No modes yet.</p>'}</div></div>`).join('') : '<p class="muted">No games yet. Add a game first.</p>'}<p class="muted">Tick a game for all its tournaments, or only some modes inside it.</p></fieldset>` +
       select('on', 'Status', [['1', 'Active'], ['0', 'Off']], h && !h.on ? '0' : '1'), h ? 'Save changes' : 'Create host', list) });
   // full game ticked: its modes are all included and locked; unticking brings back the earlier choice
@@ -40,7 +39,6 @@ if (id && !h) notFound('hosts', 'Host'); else {
     if (h) Object.assign(h, v); else db.hosts.push({ id: uid(), org: ME, ...v });
     save(); go('hosts/index.html');
   });
-  onAct({ showPass(b) { const show = document.getElementById('f-password').classList.toggle('secret') === false; b.setAttribute('aria-pressed', show); b.title = show ? 'Hide password' : 'Show password'; b.setAttribute('aria-label', b.title); } });
 }
 </script>
 </body>

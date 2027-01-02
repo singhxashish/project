@@ -18,11 +18,12 @@ const I = {
   tick:'<path d="M5 12l5 5 9-10"/>',
   swap:'<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>',
   gift:'<path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9S8 9 7 7s1-4 3-3 2 5 2 5M12 9s4 0 5-2-1-4-3-3-2 5-2 5"/>',
+  person:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   menu:'<path d="M3 6h18M3 12h18M3 18h18"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>'
 };
 const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${I[n]}</svg>`;
 
-const TABS = [['dashboard', 'Dashboard', 'home'], ['users', 'Users', 'users'], ['hosts', 'Hosts', 'host'], ['games', 'Games', 'pad'], ['modes', 'Modes', 'gear'], ['tournaments', 'Tournaments', 'cup'], ['transactions', 'Transactions', 'swap'], ['redemptions', 'Redemptions', 'gift']];
+const TABS = [['dashboard', 'Dashboard', 'home'], ['users', 'Users', 'users'], ['hosts', 'Hosts', 'host'], ['games', 'Games', 'pad'], ['modes', 'Modes', 'gear'], ['tournaments', 'Tournaments', 'cup'], ['transactions', 'Transactions', 'swap'], ['redemptions', 'Redemptions', 'gift'], ['profile', 'Profile', 'person']];
 
 /* ---- links: always carry ?v= so a new version is never served from cache ---- */
 function url(path, params = {}) { const u = new URL(path, BASE); Object.entries({ ...params, v: VER }).forEach(([k, v]) => v && u.searchParams.set(k, v)); return u.href; }
@@ -66,6 +67,9 @@ const field = (n, l, v, x = '') => `<div class="form-group"><label class="form-l
 const textarea = (n, l, v, x = '') => `<div class="form-group"><label class="form-label" for="f-${n}">${l}</label><textarea id="f-${n}" name="${n}" class="form-input" rows="7" ${x}>\n${esc(v)}</textarea></div>`;
 const options = (list, v) => list.map(([id, l]) => `<option value="${esc(id)}"${id === v ? ' selected' : ''}>${esc(l)}</option>`).join('');
 const select = (n, l, list, v) => `<div class="form-group"><label class="form-label" for="f-${n}">${l}</label><select id="f-${n}" name="${n}" class="form-input">${options(list, v)}</select></div>`;
+/* password box: plain text input with hidden letters, so the browser does not offer to save it */
+const passField = (n, l, x = '') => `<div class="form-group"><label class="form-label" for="f-${n}">${l}</label><div class="pass-row"><input id="f-${n}" name="${n}" class="form-input secret" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false" ${x}><button type="button" class="icon-btn" data-show-pass="f-${n}" title="Show password" aria-label="Show password" aria-pressed="false">${icon('eye')}</button></div></div>`;
+document.addEventListener('click', e => { const b = e.target.closest('[data-show-pass]'); if (!b) return; const show = !document.getElementById(b.dataset.showPass).classList.toggle('secret'); b.setAttribute('aria-pressed', show); b.title = show ? 'Hide password' : 'Show password'; b.setAttribute('aria-label', b.title); });
 const switchRow = (id, label, on) => `<div class="switch-row"><span class="form-label" id="${id}-label">${label}</span><label class="toggle"><input type="checkbox" id="${id}" name="${id}" aria-labelledby="${id}-label"${on ? ' checked' : ''}><span class="toggle-slider"></span></label></div>`;
 const picture = (src, alt, cls = '') => `<img class="pic ${cls}" src="${esc(src.startsWith('blob:') ? src : url(src))}" alt="${esc(alt)}">`;
 const form = (body, submit, cancel) => `<form class="card form-page" id="form">${body}<div class="btn-row"><button class="btn btn-primary">${submit}</button><a class="btn btn-secondary" href="${esc(cancel)}">Cancel</a></div></form>`;
@@ -150,7 +154,7 @@ function customSelect(sel) {
 /* ---- draw a page: {tab, title, sub, back:[href,label], buttons, body} ---- */
 function page({ tab, title, sub = '', back, buttons = '', body }) {
   const org = byId('orgs', ME), home = esc(url('dashboard.html'));
-  const links = cls => TABS.map(([t, l, i]) => `<a href="${esc(url(t === 'dashboard' ? 'dashboard.html' : t + '/index.html'))}" class="${cls}${t === tab ? ' active' : ''}"${t === tab ? ' aria-current="page"' : ''}>${icon(i)}${l}</a>`);
+  const links = cls => TABS.map(([t, l, i]) => `<a href="${esc(url(t === 'dashboard' || t === 'profile' ? t + '.html' : t + '/index.html'))}" class="${cls}${t === tab ? ' active' : ''}"${t === tab ? ' aria-current="page"' : ''}>${icon(i)}${l}</a>`);
   const logo = `<a href="${home}" class="logo"><div class="logo-icon">${icon('cup')}</div>${APP_NAME}<span class="brand-sub">Organizer</span></a>`;
   document.title = `${title} - ${APP_NAME}`;
   document.body.innerHTML = `
@@ -160,7 +164,7 @@ function page({ tab, title, sub = '', back, buttons = '', body }) {
     <div class="mobile-menu-footer"><button class="mobile-logout-btn" data-logout>${icon('out')}Logout</button>${themeToggle()}<p class="muted menu-note">Demo: changes are not saved</p></div></div>
   <div class="app-container">
     <header class="top-nav"><div class="nav-container"><div class="nav-left">${logo}</div>
-      <div class="nav-right"><div class="user-menu"><div class="user-avatar">${esc(org.name[0])}</div><span class="user-name">${esc(org.name)}</span></div>
+      <div class="nav-right"><a class="user-menu" href="${esc(url('profile.html'))}" aria-label="Profile: ${esc(org.name)}"><span class="user-avatar">${org.logo ? `<img src="${esc(org.logo)}" alt="">` : esc(org.name[0])}</span><span class="user-name">${esc(org.name)}</span></a>
       <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open menu">${icon('menu')}</button></div></div></header>
     <main class="main-content" id="main">${back ? `<a class="back" href="${esc(back[0])}">&larr; ${back[1]}</a>` : ''}
       <div class="head-row"><div><h1 class="greeting">${title}</h1><p class="greeting-sub">${sub}</p></div><div class="btn-row">${buttons}</div></div>${body}</main></div>

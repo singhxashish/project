@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile</title>
+<script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
+<link rel="stylesheet" href="assets/theme.css?v=20270102155846">
+<link rel="stylesheet" href="assets/app.css?v=20270102155846">
+</head>
+<body>
+<script src="assets/store.js?v=20270102155846"></script>
+<script src="assets/theme.js?v=20270102155846"></script>
+<script src="assets/layout.js?v=20270102155846"></script>
+<script>
+const o = byId('orgs', ME), home = url('dashboard.html');
+let logo = o.logo;
+page({ tab: 'profile', title: 'Profile', sub: 'Your organization details',
+  body: `<form class="card gap" id="form"><h2 class="card-title sec">Details</h2>
+    <div class="form-group"><span class="form-label" id="logo-label">Logo</span><div class="logo-row"><div class="logo-pic" id="logo-view"></div><div><input type="file" id="logo-file" accept="image/jpeg,image/png" hidden>
+      <div class="btn-row"><button type="button" class="btn btn-sm btn-secondary" data-act="pickLogo" id="logo-pick" aria-describedby="logo-label"></button><button type="button" class="btn btn-sm btn-danger" data-act="delLogo" id="logo-del">Remove</button></div>
+      <p class="muted img-note">JPG or PNG, 512 x 512, up to 2 MB</p></div></div></div>` +
+    field('name', 'Organization name', o.name, 'required maxlength="40"') + field('owner', 'Your name', o.owner, 'required maxlength="40"') + field('email', 'Email', o.email, 'type="email" required maxlength="100" autocomplete="off"') +
+    `<div class="btn-row"><button class="btn btn-primary">Save changes</button></div></form>
+  <form class="card" id="pass-form"><h2 class="card-title sec">Change password</h2>` +
+    passField('current', 'Current password', 'required') + passField('next', 'New password', 'required minlength="8" placeholder="At least 8 characters"') + passField('again', 'New password again', 'required') +
+    `<div class="btn-row"><button class="btn btn-primary">Change password</button></div></form>` });
+
+const file = document.getElementById('logo-file');
+const drawLogo = () => { document.getElementById('logo-view').innerHTML = logo ? `<img src="${esc(logo)}" alt="Logo">` : esc(o.name[0]); document.getElementById('logo-pick').textContent = logo ? 'Change logo' : 'Choose logo'; document.getElementById('logo-del').hidden = !logo; };
+file.onchange = () => { const x = file.files[0]; file.value = ''; if (!x) return;
+  if (!['image/jpeg', 'image/png'].includes(x.type)) return toast('Choose a JPG or PNG image');
+  if (x.size > 2 * 1024 * 1024) return toast('The logo must be 2 MB or smaller');
+  if (logo.startsWith('blob:')) URL.revokeObjectURL(logo); logo = URL.createObjectURL(x); drawLogo(); };
+drawLogo();
+onAct({ pickLogo() { file.click(); }, delLogo() { logo = ''; drawLogo(); } });
+
+onForm(f => {
+  const name = f.name.trim(), owner = f.owner.trim();
+  if (!name || !owner) return toast('Enter both names');
+  Object.assign(o, { name, owner, email: f.email.trim().toLowerCase(), logo }); save(); go('profile.html');
+});
+document.getElementById('pass-form').onsubmit = e => {
+  e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
+  if (!f.next.trim()) return toast('Enter a real password');
+  if (f.next !== f.again) return toast('The two new passwords do not match');
+  if (f.next === f.current) return toast('The new password must be different');
+  // nothing is kept in this demo; the real backend must check the current password and store only a hash
+  save(); go('profile.html');
+};
+</script>
+</body>
+</html>

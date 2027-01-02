@@ -13,7 +13,7 @@ const starterGames = org => {
 function seed() {
   const at = h => { const d = new Date(Date.now() + h * 36e5); d.setMinutes(0, 0, 0); return d.toISOString(); };
   const org = 'o1', s = starterGames(org), [solo, duo] = s.modes, g = s.games[0].id;
-  const users = Array.from({ length: 8 }, (_, i) => ({ id: 'u' + (i + 1), org, name: 'Demo User ' + (i + 1), ign: 'DEMO_IGN_' + (i + 1), uid: '10000000' + (i + 1), on: i !== 7 }));
+  const users = Array.from({ length: 8 }, (_, i) => ({ id: 'u' + (i + 1), org, name: 'Demo User ' + (i + 1), username: 'demouser' + (i + 1), email: `user${i + 1}@example.com`, ign: 'DEMO_IGN_' + (i + 1), uid: '10000000' + (i + 1), on: i !== 7 }));
   const t = (id, name, mode, h, status, room = '', key = '') => ({ id, org, name, game: g, mode: mode.id, map: 'Bermuda', slots: 48 / mode.size, start: at(h), status, room, key, stream: '', fee: 0, killTokens: 1, placeTokens: PLACE_TOKENS });
   let n = 0;
   const e = (tour, team, users, rank = 0, kills = 0) => ({ id: 'e' + ++n, org, tour, team, users, rank, kills });

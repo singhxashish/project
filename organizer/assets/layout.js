@@ -121,19 +121,19 @@ function page({ tab, title, sub = '', back, buttons = '', body }) {
   document.body.innerHTML = `
   <div class="mobile-menu-overlay"></div>
   <div class="mobile-menu"><div class="mobile-menu-header">${logo}<button class="mobile-menu-close" onclick="closeMobileMenu()" aria-label="Close menu">${icon('x')}</button></div>
-    <nav class="mobile-menu-nav">${links('').join('')}</nav>
-    <div class="mobile-menu-footer"><button class="mobile-logout-btn" data-logout>${icon('out')}Logout</button>${themeToggle()}</div></div>
-  <div class="app-container"><div class="demo-bar">Demo version: changes are not saved</div>
-    <nav class="top-nav"><div class="nav-container"><div class="nav-left">${logo}<div class="nav-menu">${links('nav-link').map(l => `<div class="nav-item">${l}</div>`).join('')}</div></div>
-      <div class="nav-right">${themeToggle()}<div class="user-menu"><div class="user-avatar">${esc(org.name[0])}</div><span class="user-name">${esc(org.name)}</span></div>
-      <button class="btn-logout" data-logout aria-label="Logout">${icon('out')}</button>
-      <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open menu">${icon('menu')}</button></div></div></nav>
+    <nav class="mobile-menu-nav" aria-label="Menu">${links('').join('')}</nav>
+    <div class="mobile-menu-footer"><button class="mobile-logout-btn" data-logout>${icon('out')}Logout</button>${themeToggle()}<p class="muted menu-note">Demo: changes are not saved</p></div></div>
+  <div class="app-container">
+    <header class="top-nav"><div class="nav-container"><div class="nav-left">${logo}</div>
+      <div class="nav-right"><div class="user-menu"><div class="user-avatar">${esc(org.name[0])}</div><span class="user-name">${esc(org.name)}</span></div>
+      <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open menu">${icon('menu')}</button></div></div></header>
     <main class="main-content" id="main">${back ? `<a class="back" href="${esc(back[0])}">&larr; ${back[1]}</a>` : ''}
       <div class="head-row"><div><h1 class="greeting">${title}</h1><p class="greeting-sub">${sub}</p></div><div class="btn-row">${buttons}</div></div>${body}</main></div>
   <dialog id="dlg"></dialog><div id="toast" role="status"></div>`;
   document.querySelectorAll('#main select').forEach(customSelect);
   if (param('unsaved')) { toast('Demo: this change was not saved'); const u = new URL(location); u.searchParams.delete('unsaved'); history.replaceState(null, '', u); }
 }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMobileMenu(); });
 const notFound = (tab, what) => page({ tab, title: `${what} not found`, back: [url(tab + '/index.html'), 'Back to list'], body: empty('It may have been deleted.') });
 document.addEventListener('click', e => { if (e.target.closest('[data-logout]')) { location.href = url('login.html'); } });
 /* visible words of a row, without dropdown options and buttons */

@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>User form</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="../assets/theme.css?v=20270102134340">
-<link rel="stylesheet" href="../assets/app.css?v=20270102134340">
+<link rel="stylesheet" href="../assets/theme.css?v=20270102134613">
+<link rel="stylesheet" href="../assets/app.css?v=20270102134613">
 </head>
 <body>
-<script src="../assets/store.js?v=20270102134340"></script>
-<script src="../assets/theme.js?v=20270102134340"></script>
-<script src="../assets/layout.js?v=20270102134340"></script>
+<script src="../assets/store.js?v=20270102134613"></script>
+<script src="../assets/theme.js?v=20270102134613"></script>
+<script src="../assets/layout.js?v=20270102134613"></script>
 <script>
 const id = param('id'), u = mine('users', id);
 if (id && !u) notFound('users', 'User'); else {
@@ -24,7 +24,7 @@ if (id && !u) notFound('users', 'User'); else {
     if (my('users').some(x => x.email === email && x !== u)) return toast('A user with this email already exists');
     if (my('users').some(x => x.uid === f.uid && x !== u)) return toast('A user with this UID already exists');
     const nid = u ? id : uid();
-    if (u) Object.assign(u, { name, username, email, ign, uid: f.uid }); else db.users.push({ id: nid, org: ME, name, username, email, ign, uid: f.uid, on: true });
+    if (u) Object.assign(u, { name, username, email, ign, uid: f.uid }); else db.users.push({ id: nid, org: ME, name, username, email, ign, uid: f.uid, playTokens: 0, on: true });
     save(); go('users/detail.html', { id: nid }, u ? 'User saved' : 'User added');
   });
 }

@@ -84,13 +84,18 @@ function decideRedemption(r, approve, then) {
   const proof = r.method === 'upi'
     ? field('proof', 'UPI reference number (UTR)', '', 'required inputmode="numeric" maxlength="12" pattern="[0-9]{12}" title="12 digits" placeholder="12 digits" autocomplete="off"')
     : field('proof', 'Google Play code for this user', '', 'required maxlength="24" pattern="[A-Za-z0-9\\-]{16,24}" title="16 to 24 letters and numbers" autocomplete="off" autocapitalize="characters"');
-  confirmBox(approve ? `Approve ${tokens}?` : `Reject ${tokens}?`, approve ? `${r.method === 'upi' ? `Pay ${name} on UPI ID <strong>${esc(r.upi)}</strong> first. ` : ''}${tokens} will be taken from ${name}. This cannot be undone.</p>${proof}<p>` : `${name} keeps the tokens. This cannot be undone.`, approve ? 'Approve' : 'Reject', 'Go back', () => {
+  confirmBox(approve ? `Approve ${tokens}?` : `Reject ${tokens}?`, approve ? `${r.method === 'upi' ? `Pay ${name} on UPI ID <strong>${esc(r.upi)}</strong> first. ` : ''}${tokens} will be taken from ${name}. This cannot be undone.</p>${proof}<p>` : `${name} keeps the tokens. This cannot be undone.</p>${field('reason', 'Reason for rejecting', '', 'required maxlength="200" placeholder="e.g. Wrong UPI ID" autocomplete="off"')}<p>`, approve ? 'Approve' : 'Reject', 'Go back', () => {
     if (approve) {
       const el = document.getElementById('f-proof'), key = r.method === 'upi' ? 'ref' : 'code', v = el.value.trim().toUpperCase();
       el.setCustomValidity(v && my('redemptions').some(x => x !== r && x[key] === v) ? 'Already used for another redemption' : ''); // one payment or code, one request
       el.oninput = () => el.setCustomValidity('');
       if (!el.reportValidity()) return;
       r[key] = v;
+    }
+    if (!approve) {
+      const el = document.getElementById('f-reason'); el.value = el.value.trim();
+      if (!el.reportValidity()) return;
+      r.reason = el.value;
     }
     r.status = approve ? 'approved' : 'rejected'; r.decidedAt = new Date().toISOString();
     if (approve) db.txns.push({ id: uid(), no: Math.max(...db.txns.map(x => x.no), 5000) + 1, org: ME, user: r.user, type: 'redeem', tour: '', amount: r.tokens, unit: 'tokens', at: r.decidedAt, status: 'done' });

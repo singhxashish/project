@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Redemption</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="../assets/theme.css?v=20270102154844">
-<link rel="stylesheet" href="../assets/app.css?v=20270102154844">
+<link rel="stylesheet" href="../assets/theme.css?v=20270102155208">
+<link rel="stylesheet" href="../assets/app.css?v=20270102155208">
 </head>
 <body>
-<script src="../assets/store.js?v=20270102154844"></script>
-<script src="../assets/theme.js?v=20270102154844"></script>
-<script src="../assets/layout.js?v=20270102154844"></script>
+<script src="../assets/store.js?v=20270102155208"></script>
+<script src="../assets/theme.js?v=20270102155208"></script>
+<script src="../assets/layout.js?v=20270102155208"></script>
 <script>
 const r = mine('redemptions', param('id'));
 if (!r) notFound('redemptions', 'Redemption'); else {
@@ -20,7 +20,7 @@ if (!r) notFound('redemptions', 'Redemption'); else {
     buttons: r.status === 'pending' ? act('approve', 'Approve', 'btn-primary') + act('reject', 'Reject', 'btn-danger') : '',
     body: info([['ID', r.no], ['User', u ? `<a class="ext" href="${esc(url('users/detail.html', { id: u.id }))}">${esc(u.name)}</a>` : 'Deleted user'], ...(u ? [['Username', esc(u.username)], ['Email', esc(u.email)]] : []),
       ['Method', R_METHOD[r.method]], ...(r.upi ? [['UPI ID', esc(r.upi)]] : []), ...(r.ref ? [['UPI reference number', esc(r.ref)]] : []), ...(r.code ? [['Google Play code', esc(r.code)]] : []), ['Tokens to redeem', `<strong>${r.tokens.toLocaleString('en-IN')}</strong>`], ...(u && r.status === 'pending' ? [['Tokens available', freeTokens(u.id).toLocaleString('en-IN')]] : []),
-      ['Requested on', fmt(r.at)], ...(r.decidedAt ? [[`${R_STATUS[r.status][0]} on`, fmt(r.decidedAt)]] : [])]) });
+      ['Requested on', fmt(r.at)], ...(r.reason ? [['Reason', esc(r.reason)]] : []), ...(r.decidedAt ? [[`${R_STATUS[r.status][0]} on`, fmt(r.decidedAt)]] : [])]) });
   onAct({ approve: () => decideRedemption(r, true, back), reject: () => decideRedemption(r, false, back) });
 }
 </script>

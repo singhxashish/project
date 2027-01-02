@@ -22,7 +22,7 @@ function seed() {
     x(5, 'u4', 'earned', 't3', 12, 'tokens', -46, 'done'), x(6, 'u5', 'fee', 't1', 50, 'inr', -6, 'failed'), x(7, 'u1', 'fee', 't1', 50, 'inr', -5, 'done'), x(8, 'u3', 'fee', 't1', 50, 'inr', -2, 'pending'), x(9, 'u1', 'redeem', '', 5, 'tokens', -20, 'done'), x(10, 'u2', 'redeem', '', 4, 'tokens', -28, 'done')];
   // users ask to redeem earned tokens; the organizer approves or rejects
   // method 'upi' carries the user's UPI ID; 'play' gets a Google Play code from the organizer on approval
-  const r = (n, user, method, tokens, h, status, decided, code = '', ref = '') => ({ id: 'r' + n, no: 7000 + n, org, user, method, upi: method === 'upi' ? `demo${user}@upi` : '', code, ref, tokens, at: at(h), status, decidedAt: decided ? at(decided) : '' });
+  const r = (n, user, method, tokens, h, status, decided, code = '', ref = '') => ({ id: 'r' + n, no: 7000 + n, org, user, method, upi: method === 'upi' ? `demo${user}@upi` : '', code, ref, reason: status === 'rejected' ? 'You do not have enough tokens' : '', tokens, at: at(h), status, decidedAt: decided ? at(decided) : '' });
   const redemptions = [r(1, 'u1', 'play', 5, -24, 'approved', -20, 'DEMO-0000-0000-0001'), r(2, 'u4', 'upi', 50, -22, 'rejected', -19), r(5, 'u2', 'upi', 4, -30, 'approved', -28, '', '000000000001'), r(3, 'u2', 'upi', 10, -4, 'pending'), r(4, 'u1', 'play', 10, -1, 'pending')];
   const t = (id, name, mode, h, status, room = '', key = '') => ({ id, org, name, game: g, mode: mode.id, map: 'Bermuda', slots: 48 / mode.size, start: at(h), status, room, key, stream: '', fee: 0, killTokens: 1, placeTokens: PLACE_TOKENS });
   let n = 0;

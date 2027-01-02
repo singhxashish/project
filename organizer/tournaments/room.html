@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Room details</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="../assets/theme.css?v=20270102153335">
-<link rel="stylesheet" href="../assets/app.css?v=20270102153335">
+<link rel="stylesheet" href="../assets/theme.css?v=20270102154711">
+<link rel="stylesheet" href="../assets/app.css?v=20270102154711">
 </head>
 <body>
-<script src="../assets/store.js?v=20270102153335"></script>
-<script src="../assets/theme.js?v=20270102153335"></script>
-<script src="../assets/layout.js?v=20270102153335"></script>
+<script src="../assets/store.js?v=20270102154711"></script>
+<script src="../assets/theme.js?v=20270102154711"></script>
+<script src="../assets/layout.js?v=20270102154711"></script>
 <script>
 const id = param('id'), t = mine('tours', id);
 if (!t) notFound('tournaments', 'Tournament'); else if (t.status === 'cancelled') go('tournaments/detail.html', { id }, 'This tournament is cancelled'); else {

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Highlight form</title>
+<script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/theme.css?v=20270102161856">
+<link rel="stylesheet" href="../assets/app.css?v=20270102161856">
+</head>
+<body>
+<script src="../assets/store.js?v=20270102161856"></script>
+<script src="../assets/theme.js?v=20270102161856"></script>
+<script src="../assets/layout.js?v=20270102161856"></script>
+<script>
+const id = param('id'), x = mine('highlights', id), list = url('highlights/index.html');
+if (id && !x) notFound('highlights', 'Highlight'); else {
+  page({ tab: 'highlights', title: x ? 'Update highlight' : 'Create highlight', back: [list, 'Highlights'],
+    body: form(imageField('image', 'Thumbnail', 'JPG or PNG, 1280 x 720, up to 2 MB') + field('title', 'Title', x?.title, 'required maxlength="60"') + field('link', 'Video link', x?.link, 'required inputmode="url" maxlength="300" placeholder="e.g. YouTube or Instagram link" autocomplete="off"') +
+      select('on', 'Status', [['1', 'Active'], ['0', 'Off']], x && !x.on ? '0' : '1'), x ? 'Save changes' : 'Create highlight', list) });
+  const getImage = bindImage('image', x?.image);
+  onForm(f => {
+    const title = f.title.trim(), link = webLink(f.link), image = getImage();
+    if (!image) return toast('Choose a thumbnail');
+    if (!title) return toast('Enter a title');
+    if (!link) return toast('Enter a valid video link');
+    const v = { image, title, link, at: x?.at ?? new Date().toISOString(), on: f.on === '1' };
+    if (x) Object.assign(x, v); else db.highlights.push({ id: uid(), org: ME, ...v });
+    save(); go('highlights/index.html');
+  });
+}
+</script>
+</body>
+</html>

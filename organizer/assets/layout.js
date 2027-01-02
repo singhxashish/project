@@ -22,13 +22,14 @@ const I = {
   cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="7"/>',
   image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5L5 20"/>',
   horn:'<path d="M3 10v4h4l9 5V5l-9 5H3zM19.5 9a4 4 0 0 1 0 6M7 14l1 6h3l-1-4.5"/>',
+  film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/>',
   help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
   page:'<path d="M6 2h8l5 5v15H6zM14 2v5h5M9 13h7M9 17h7"/>',
   menu:'<path d="M3 6h18M3 12h18M3 18h18"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>'
 };
 const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${I[n]}</svg>`;
 
-const TABS = [['dashboard', 'Dashboard', 'home'], ['users', 'Users', 'users'], ['hosts', 'Hosts', 'host'], ['games', 'Games', 'pad'], ['modes', 'Modes', 'gear'], ['tournaments', 'Tournaments', 'cup'], ['transactions', 'Transactions', 'swap'], ['redemptions', 'Redemptions', 'gift'], ['banners', 'Banners', 'image'], ['announcements', 'Announcements', 'horn'], ['faqs', 'FAQs', 'help'], ['pages', 'Pages', 'page'], ['settings', 'Settings', 'cog'], ['profile', 'Profile', 'person']];
+const TABS = [['dashboard', 'Dashboard', 'home'], ['users', 'Users', 'users'], ['hosts', 'Hosts', 'host'], ['games', 'Games', 'pad'], ['modes', 'Modes', 'gear'], ['tournaments', 'Tournaments', 'cup'], ['transactions', 'Transactions', 'swap'], ['redemptions', 'Redemptions', 'gift'], ['banners', 'Banners', 'image'], ['highlights', 'Highlights', 'film'], ['announcements', 'Announcements', 'horn'], ['faqs', 'FAQs', 'help'], ['pages', 'Pages', 'page'], ['settings', 'Settings', 'cog'], ['profile', 'Profile', 'person']];
 
 /* ---- links: always carry ?v= so a new version is never served from cache ---- */
 function url(path, params = {}) { const u = new URL(path, BASE); Object.entries({ ...params, v: VER }).forEach(([k, v]) => v && u.searchParams.set(k, v)); return u.href; }

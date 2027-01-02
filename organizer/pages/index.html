@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pages</title>
+<script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/theme.css?v=20270102160852">
+<link rel="stylesheet" href="../assets/app.css?v=20270102160852">
+</head>
+<body>
+<script src="../assets/store.js?v=20270102160852"></script>
+<script src="../assets/theme.js?v=20270102160852"></script>
+<script src="../assets/layout.js?v=20270102160852"></script>
+<script>
+const xs = my('pages');
+page({ tab: 'pages', title: 'Pages', sub: 'Terms, privacy, about or any other page', buttons: link('pages/form.html', {}, 'Create page', 'btn-primary'),
+  body: xs.length ? search('Search by title or link') + '<div class="wide">' + table(['S.No', 'Title', 'Link', 'Updated on', 'Status', 'Action'], xs.map((x, i) => [
+    `<span class="num">${i + 1}</span>`, `<strong>${esc(x.title)}</strong>`, '/' + esc(x.slug), `<span class="nowrap">${fmt(x.at)}</span>`, x.on ? badge('Published', 'green') : badge('Draft', 'orange'),
+    `<div class="icons">${iconLink('pages/detail.html', { id: x.id }, 'eye', 'View')}${iconLink('pages/form.html', { id: x.id }, 'pencil', 'Update')}${iconAct('del', x.id, 'trash', 'Delete')}</div>`])) + '</div>' : empty('No pages yet.') });
+onDelete('pages', x => x.title);
+</script>
+</body>
+</html>

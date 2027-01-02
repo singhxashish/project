@@ -154,3 +154,10 @@ section>.set-row:last-child{padding-bottom:0;margin-bottom:0;border-bottom:0}
 .set-row p{margin-top:.25rem;padding-right:4rem}
 .mobile-menu-nav{padding:.75rem 1rem}
 .mobile-menu-nav a{padding:.65rem 1rem;margin-bottom:.15rem}
+.thumb{width:128px;margin:0;border-radius:8px}
+.tools{margin-bottom:.75rem}
+.rich{line-height:1.7;overflow-wrap:anywhere}
+.rich h2{font-size:1.25rem;margin:1.5rem 0 .5rem}
+.rich>:first-child{margin-top:0}
+.rich p,.rich ul{margin-bottom:1rem}
+.rich ul{padding-left:1.4rem;list-style:disc}

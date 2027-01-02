@@ -26,10 +26,14 @@ function seed() {
   const redemptions = [r(1, 'u1', 'play', 5, -24, 'approved', -20, 'DEMO-0000-0000-0001'), r(2, 'u4', 'upi', 50, -22, 'rejected', -19), r(5, 'u2', 'upi', 4, -30, 'approved', -28, '', '000000000001'), r(3, 'u2', 'upi', 10, -4, 'pending'), r(4, 'u1', 'play', 10, -1, 'pending')];
   const settings = [{ id: 's1', org, signupOn: true, joinOn: true, maintenanceOn: false, redeemOn: true, upiOn: true, playOn: true, tokenValue: 1, minTokens: 5,
     supportEmail: 'support@example.com', whatsapp: '', instagram: '', youtube: '', discord: '', telegram: '' }];
+  const banners = [1, 2].map(n => ({ id: 'b' + n, org, image: `assets/samples/banner${n}.svg`, title: 'Sample banner ' + n, link: n === 1 ? 'https://example.com/' : '', on: n === 1 }));
+  const announcements = [{ id: 'a1', org, title: 'Weekend Duo Cup is open', message: 'Registration is open. Join before the slots are full.', at: at(-5), on: true }, { id: 'a2', org, title: 'Results are out', message: 'Season Opener results are now on the results page.', at: at(-45), on: false }];
+  const faqs = [{ id: 'f1', org, question: 'How do I join a tournament?', answer: 'Open an upcoming tournament and tap Register.', on: true }, { id: 'f2', org, question: 'When will I get the room ID?', answer: 'The room ID and key appear in your tournament before the match starts.', on: true }];
+  const pages = [['about', 'About us'], ['terms', 'Terms of service'], ['privacy', 'Privacy policy']].map(([slug, title], i) => ({ id: 'pg' + (i + 1), org, title, slug, content: `## ${title}\nThis is **sample text**. Replace it with your own.\n\n- First point\n- Second point`, at: at(-60), on: i === 0 }));
   const t = (id, name, mode, h, status, room = '', key = '') => ({ id, org, name, game: g, mode: mode.id, map: 'Bermuda', slots: 48 / mode.size, start: at(h), status, room, key, stream: '', fee: 0, killTokens: 1, placeTokens: PLACE_TOKENS });
   let n = 0;
   const e = (tour, team, users, rank = 0, kills = 0) => ({ id: 'e' + ++n, org, tour, team, users, rank, kills });
-  return { orgs: [{ id: org, name: 'Demo Org', owner: 'Demo Organizer', email: 'organizer@example.com', logo: '' }], ...s, users, hosts, txns, redemptions, settings,
+  return { orgs: [{ id: org, name: 'Demo Org', owner: 'Demo Organizer', email: 'organizer@example.com', logo: '' }], ...s, users, hosts, txns, redemptions, settings, banners, announcements, faqs, pages,
     tours: [t('t1', 'Weekend Duo Cup', duo, 20, 'open'), t('t2', 'Solo Rush', solo, 1, 'live', '55512345', '4821'), t('t3', 'Season Opener', solo, -48, 'done', '55498761', '7305'), t('t4', 'Night Squad Cup', s.modes[2], -72, 'cancelled')],
     entries: [e('t1', 'Team One', ['u1', 'u2']), e('t2', '', ['u1']), e('t2', '', ['u3']), e('t3', '', ['u2'], 1, 7), e('t3', '', ['u1'], 2, 9), e('t3', '', ['u4'], 3, 4)] };
 }

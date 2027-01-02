@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Page form</title>
+<script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/theme.css?v=20270102160852">
+<link rel="stylesheet" href="../assets/app.css?v=20270102160852">
+</head>
+<body>
+<script src="../assets/store.js?v=20270102160852"></script>
+<script src="../assets/theme.js?v=20270102160852"></script>
+<script src="../assets/layout.js?v=20270102160852"></script>
+<script>
+const id = param('id'), x = mine('pages', id), list = url('pages/index.html');
+if (id && !x) notFound('pages', 'Page'); else {
+  page({ tab: 'pages', title: x ? 'Update page' : 'Create page', back: [list, 'Pages'],
+    body: form(field('title', 'Title', x?.title, 'required maxlength="80"') + field('slug', 'Link name', x?.slug, 'required maxlength="60" pattern="[a-z0-9]+(-[a-z0-9]+)*" title="Small letters, numbers and single dashes" placeholder="e.g. privacy" autocapitalize="none" autocomplete="off"') +
+      `<div class="btn-row tools">${act('h', 'Heading')}${act('b', 'Bold')}${act('l', 'List')}</div>` + textarea('content', 'Content', x?.content, 'required maxlength="50000"').replace('rows="7"', 'rows="18"') +
+      select('on', 'Status', [['1', 'Published'], ['0', 'Draft']], x && !x.on ? '0' : '1'), x ? 'Save changes' : 'Create page', list) });
+  const el = document.getElementById('form').elements, box = el.content; let own = !!x; // link name follows the title until it is typed by hand
+  el.slug.oninput = () => { own = !!el.slug.value; };
+  el.title.oninput = () => { if (!own) el.slug.value = el.title.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60).replace(/-$/, ''); };
+  const lines = mark => { const a = box.value.lastIndexOf('\n', box.selectionStart - 1) + 1, b = box.selectionEnd; box.setRangeText(box.value.slice(a, b).split('\n').map(l => mark + l).join('\n'), a, b, 'end'); box.focus(); };
+  onAct({ h: () => lines('## '), l: () => lines('- '), b: () => { const a = box.selectionStart, z = box.selectionEnd, s = box.value.slice(a, z) || 'bold text'; box.setRangeText(`**${s}**`, a, z, 'end'); box.focus(); } });
+  onForm(f => {
+    const title = f.title.trim(), content = f.content.trim(); if (!title || !content) return toast('Enter a title and the content');
+    if (my('pages').some(p => p !== x && p.slug === f.slug)) return toast('Another page already uses this link name');
+    const v = { title, slug: f.slug, content, at: new Date().toISOString(), on: f.on === '1' };
+    if (x) Object.assign(x, v); else db.pages.push({ id: uid(), org: ME, ...v });
+    save(); go('pages/index.html');
+  });
+}
+</script>
+</body>
+</html>

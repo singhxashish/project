@@ -20,11 +20,15 @@ const I = {
   gift:'<path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9S8 9 7 7s1-4 3-3 2 5 2 5M12 9s4 0 5-2-1-4-3-3-2 5-2 5"/>',
   person:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="7"/>',
+  image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5L5 20"/>',
+  horn:'<path d="M3 10v4h4l9 5V5l-9 5H3zM19.5 9a4 4 0 0 1 0 6M7 14l1 6h3l-1-4.5"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
+  page:'<path d="M6 2h8l5 5v15H6zM14 2v5h5M9 13h7M9 17h7"/>',
   menu:'<path d="M3 6h18M3 12h18M3 18h18"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>'
 };
 const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${I[n]}</svg>`;
 
-const TABS = [['dashboard', 'Dashboard', 'home'], ['users', 'Users', 'users'], ['hosts', 'Hosts', 'host'], ['games', 'Games', 'pad'], ['modes', 'Modes', 'gear'], ['tournaments', 'Tournaments', 'cup'], ['transactions', 'Transactions', 'swap'], ['redemptions', 'Redemptions', 'gift'], ['settings', 'Settings', 'cog'], ['profile', 'Profile', 'person']];
+const TABS = [['dashboard', 'Dashboard', 'home'], ['users', 'Users', 'users'], ['hosts', 'Hosts', 'host'], ['games', 'Games', 'pad'], ['modes', 'Modes', 'gear'], ['tournaments', 'Tournaments', 'cup'], ['transactions', 'Transactions', 'swap'], ['redemptions', 'Redemptions', 'gift'], ['banners', 'Banners', 'image'], ['announcements', 'Announcements', 'horn'], ['faqs', 'FAQs', 'help'], ['pages', 'Pages', 'page'], ['settings', 'Settings', 'cog'], ['profile', 'Profile', 'person']];
 
 /* ---- links: always carry ?v= so a new version is never served from cache ---- */
 function url(path, params = {}) { const u = new URL(path, BASE); Object.entries({ ...params, v: VER }).forEach(([k, v]) => v && u.searchParams.set(k, v)); return u.href; }
@@ -75,6 +79,29 @@ const select = (n, l, list, v) => `<div class="form-group"><label class="form-la
 /* password box: plain text input with hidden letters, so the browser does not offer to save it */
 const passField = (n, l, x = '') => `<div class="form-group"><label class="form-label" for="f-${n}">${l}</label><div class="pass-row"><input id="f-${n}" name="${n}" class="form-input secret" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false" ${x}><button type="button" class="icon-btn" data-show-pass="f-${n}" title="Show password" aria-label="Show password" aria-pressed="false">${icon('eye')}</button></div></div>`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-show-pass]'); if (!b) return; const show = !document.getElementById(b.dataset.showPass).classList.toggle('secret'); b.setAttribute('aria-pressed', show); b.title = show ? 'Hide password' : 'Show password'; b.setAttribute('aria-label', b.title); });
+const cut = (t, n = 80) => esc(t.length > n ? t.slice(0, n).trimEnd() + '...' : t);
+const onDelete = (list, name) => onAct({ del(b) { const x = mine(list, b.dataset.id); confirmDelete(name(x), 'This cannot be undone.', () => { drop(list, x.id); save(); go(list + '/index.html'); }); } });
+/* image box: put imageField in the form, then call bindImage(name, current); it returns a function giving the chosen image */
+const imageField = (n, l, note) => `<div class="form-group"><span class="form-label" id="${n}-label">${l}</span><div id="${n}-view"></div><input type="file" id="${n}-file" accept="image/jpeg,image/png" hidden>
+  <div class="btn-row"><button type="button" class="btn btn-sm btn-secondary" id="${n}-pick" aria-describedby="${n}-label"></button><button type="button" class="btn btn-sm btn-danger" id="${n}-del">Remove</button></div><p class="muted img-note">${note}</p></div>`;
+function bindImage(n, image = '') {
+  const q = x => document.getElementById(`${n}-${x}`), file = q('file');
+  const draw = () => { q('view').innerHTML = image ? picture(image, q('label').textContent) : ''; q('pick').textContent = image ? 'Change image' : 'Choose image'; q('del').hidden = !image; };
+  q('pick').onclick = () => file.click(); q('del').onclick = () => { image = ''; draw(); };
+  file.onchange = () => { const x = file.files[0]; file.value = ''; if (!x) return;
+    if (!['image/jpeg', 'image/png'].includes(x.type)) return toast('Choose a JPG or PNG image');
+    if (x.size > 2 * 1024 * 1024) return toast('The image must be 2 MB or smaller');
+    if (image.startsWith('blob:')) URL.revokeObjectURL(image); image = URL.createObjectURL(x); draw(); };
+  draw(); return () => image;
+}
+/* page text to html: "## " heading, "- " list, **bold**. Everything is escaped first, so typed html never runs. */
+function richText(text) {
+  const bold = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  return text.split(/\n{2,}/).map(part => { let html = '', list = [], para = [];
+    const flush = () => { if (list.length) html += `<ul>${list.map(x => `<li>${bold(x)}</li>`).join('')}</ul>`; if (para.length) html += `<p>${para.map(bold).join('<br>')}</p>`; list = []; para = []; };
+    part.split('\n').forEach(l => { if (/^##\s+/.test(l)) { flush(); html += `<h2>${bold(l.replace(/^##\s+/, ''))}</h2>`; } else if (/^-\s+/.test(l)) { if (para.length) flush(); list.push(l.replace(/^-\s+/, '')); } else if (l.trim()) { if (list.length) flush(); para.push(l); } });
+    flush(); return html; }).join('');
+}
 const switchRow = (id, label, on) => `<div class="switch-row"><span class="form-label" id="${id}-label">${label}</span><label class="toggle"><input type="checkbox" id="${id}" name="${id}" aria-labelledby="${id}-label"${on ? ' checked' : ''}><span class="toggle-slider"></span></label></div>`;
 const picture = (src, alt, cls = '') => `<img class="pic ${cls}" src="${esc(src.startsWith('blob:') ? src : url(src))}" alt="${esc(alt)}">`;
 const form = (body, submit, cancel) => `<form class="card form-page" id="form">${body}<div class="btn-row"><button class="btn btn-primary">${submit}</button><a class="btn btn-secondary" href="${esc(cancel)}">Cancel</a></div></form>`;

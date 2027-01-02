@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAQ form</title>
+<script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/theme.css?v=20270102160852">
+<link rel="stylesheet" href="../assets/app.css?v=20270102160852">
+</head>
+<body>
+<script src="../assets/store.js?v=20270102160852"></script>
+<script src="../assets/theme.js?v=20270102160852"></script>
+<script src="../assets/layout.js?v=20270102160852"></script>
+<script>
+const id = param('id'), x = mine('faqs', id), list = url('faqs/index.html');
+if (id && !x) notFound('faqs', 'FAQ'); else {
+  page({ tab: 'faqs', title: x ? 'Update FAQ' : 'Create FAQ', back: [list, 'FAQs'],
+    body: form(field('question', 'Question', x?.question, 'required maxlength="150"') + textarea('answer', 'Answer', x?.answer, 'required maxlength="2000"') +
+      select('on', 'Status', [['1', 'Active'], ['0', 'Off']], x && !x.on ? '0' : '1'), x ? 'Save changes' : 'Create FAQ', list) });
+  onForm(f => {
+    const question = f.question.trim(), answer = f.answer.trim(); if (!question || !answer) return toast('Enter a question and an answer');
+    const v = { question, answer, on: f.on === '1' };
+    if (x) Object.assign(x, v); else db.faqs.push({ id: uid(), org: ME, ...v });
+    save(); go('faqs/index.html');
+  });
+}
+</script>
+</body>
+</html>

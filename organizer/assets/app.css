@@ -170,3 +170,4 @@ section>.set-row:last-child{padding-bottom:0;margin-bottom:0;border-bottom:0}
 .link-btn:disabled{color:var(--text-secondary);cursor:default}
 .otp{display:grid;grid-template-columns:repeat(6,1fr);gap:.5rem;margin-bottom:1.25rem}
 .otp input{text-align:center;font-size:1.375rem;font-weight:600;padding:.7rem 0;min-width:0}
+.card:has(.cs){overflow:visible}

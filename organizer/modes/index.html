@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Modes</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="../assets/theme.css?v=20270102163213">
-<link rel="stylesheet" href="../assets/app.css?v=20270102163213">
+<link rel="stylesheet" href="../assets/theme.css?v=20270102163254">
+<link rel="stylesheet" href="../assets/app.css?v=20270102163254">
 </head>
 <body>
-<script src="../assets/store.js?v=20270102163213"></script>
-<script src="../assets/theme.js?v=20270102163213"></script>
-<script src="../assets/layout.js?v=20270102163213"></script>
+<script src="../assets/store.js?v=20270102163254"></script>
+<script src="../assets/theme.js?v=20270102163254"></script>
+<script src="../assets/layout.js?v=20270102163254"></script>
 <script>
 const game = mine('games', param('game')), gs = my('games'), ms = my('modes').filter(m => !game || m.game === game.id);
 page({ tab: 'modes', title: 'Modes', sub: 'Team size, tokens and roles', buttons: gs.length ? link('modes/form.html', { game: game?.id }, 'Add mode', 'btn-primary') : link('games/form.html', {}, 'Add a game first', 'btn-primary'),

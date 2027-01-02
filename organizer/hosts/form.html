@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Host form</title>
+<script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/theme.css?v=20270102135357">
+<link rel="stylesheet" href="../assets/app.css?v=20270102135357">
+</head>
+<body>
+<script src="../assets/store.js?v=20270102135357"></script>
+<script src="../assets/theme.js?v=20270102135357"></script>
+<script src="../assets/layout.js?v=20270102135357"></script>
+<script>
+const id = param('id'), h = mine('hosts', id), list = url('hosts/index.html');
+if (id && !h) notFound('hosts', 'Host'); else {
+  page({ tab: 'hosts', title: h ? 'Update host' : 'Create host', back: [list, 'Hosts'],
+    body: form(field('name', 'Name', h?.name, 'required maxlength="40"') +
+      field('username', 'Username', h?.username, 'required maxlength="20" pattern="[A-Za-z0-9._]{3,20}" title="3 to 20 letters, numbers, dots or underscores" autocapitalize="none" autocomplete="off"') +
+      field('email', 'Email', h?.email, 'type="email" required maxlength="100" autocomplete="off"') +
+      select('on', 'Status', [['1', 'Active'], ['0', 'Off']], h && !h.on ? '0' : '1'), h ? 'Save changes' : 'Create host', list) });
+  onForm(f => {
+    const name = f.name.trim(), username = f.username.toLowerCase(), email = f.email.trim().toLowerCase(), others = my('hosts').filter(x => x !== h);
+    if (!name) return toast('Enter a name');
+    if (others.some(x => x.username === username)) return toast('This username is already taken');
+    if (others.some(x => x.email === email)) return toast('A host with this email already exists');
+    const v = { name, username, email, on: f.on === '1' };
+    if (h) Object.assign(h, v); else db.hosts.push({ id: uid(), org: ME, ...v });
+    save(); go('hosts/index.html');
+  });
+}
+</script>
+</body>
+</html>

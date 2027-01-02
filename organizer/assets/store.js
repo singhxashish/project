@@ -14,10 +14,11 @@ function seed() {
   const at = h => { const d = new Date(Date.now() + h * 36e5); d.setMinutes(0, 0, 0); return d.toISOString(); };
   const org = 'o1', s = starterGames(org), [solo, duo] = s.modes, g = s.games[0].id;
   const users = Array.from({ length: 8 }, (_, i) => ({ id: 'u' + (i + 1), org, name: 'Demo User ' + (i + 1), username: 'demouser' + (i + 1), email: `user${i + 1}@example.com`, ign: 'DEMO_IGN_' + (i + 1), uid: '10000000' + (i + 1), playTokens: [100, 50, 20, 0, 75, 0, 10, 0][i], on: i !== 7 }));
+  const hosts = [1, 2, 3].map(n => ({ id: 'h' + n, org, name: 'Demo Host ' + n, username: 'demohost' + n, email: `host${n}@example.com`, on: n !== 3 }));
   const t = (id, name, mode, h, status, room = '', key = '') => ({ id, org, name, game: g, mode: mode.id, map: 'Bermuda', slots: 48 / mode.size, start: at(h), status, room, key, stream: '', fee: 0, killTokens: 1, placeTokens: PLACE_TOKENS });
   let n = 0;
   const e = (tour, team, users, rank = 0, kills = 0) => ({ id: 'e' + ++n, org, tour, team, users, rank, kills });
-  return { orgs: [{ id: org, name: 'Demo Org', owner: 'Demo Organizer' }], ...s, users,
+  return { orgs: [{ id: org, name: 'Demo Org', owner: 'Demo Organizer' }], ...s, users, hosts,
     tours: [t('t1', 'Weekend Duo Cup', duo, 20, 'open'), t('t2', 'Solo Rush', solo, 1, 'live', '55512345', '4821'), t('t3', 'Season Opener', solo, -48, 'done', '55498761', '7305'), t('t4', 'Night Squad Cup', s.modes[2], -72, 'cancelled')],
     entries: [e('t1', 'Team One', ['u1', 'u2']), e('t2', '', ['u1']), e('t2', '', ['u3']), e('t3', '', ['u2'], 1, 7), e('t3', '', ['u1'], 2, 9), e('t3', '', ['u4'], 3, 4)] };
 }

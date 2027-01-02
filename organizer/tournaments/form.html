@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tournament form</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="../assets/theme.css?v=20270102162326">
-<link rel="stylesheet" href="../assets/app.css?v=20270102162326">
+<link rel="stylesheet" href="../assets/theme.css?v=20270102163213">
+<link rel="stylesheet" href="../assets/app.css?v=20270102163213">
 </head>
 <body>
-<script src="../assets/store.js?v=20270102162326"></script>
-<script src="../assets/theme.js?v=20270102162326"></script>
-<script src="../assets/layout.js?v=20270102162326"></script>
+<script src="../assets/store.js?v=20270102163213"></script>
+<script src="../assets/theme.js?v=20270102163213"></script>
+<script src="../assets/layout.js?v=20270102163213"></script>
 <script>
 const id = param('id'), t = mine('tours', id);
 const modes = my('modes').filter(m => m.on && mine('games', m.game).on || m.id === t?.mode), games = my('games').filter(g => modes.some(m => m.game === g.id));

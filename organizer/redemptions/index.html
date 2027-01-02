@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Redemptions</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="../assets/theme.css?v=20270102154711">
-<link rel="stylesheet" href="../assets/app.css?v=20270102154711">
+<link rel="stylesheet" href="../assets/theme.css?v=20270102154844">
+<link rel="stylesheet" href="../assets/app.css?v=20270102154844">
 </head>
 <body>
-<script src="../assets/store.js?v=20270102154711"></script>
-<script src="../assets/theme.js?v=20270102154711"></script>
-<script src="../assets/layout.js?v=20270102154711"></script>
+<script src="../assets/store.js?v=20270102154844"></script>
+<script src="../assets/theme.js?v=20270102154844"></script>
+<script src="../assets/layout.js?v=20270102154844"></script>
 <script>
 const st = R_STATUS[param('status')] ? param('status') : '', all = my('redemptions'), rs = all.filter(r => !st || r.status === st).sort((a, b) => b.at.localeCompare(a.at));
 page({ tab: 'redemptions', title: 'Redemptions', sub: `${all.filter(r => r.status === 'pending').length} waiting for your decision`,
@@ -19,9 +19,7 @@ page({ tab: 'redemptions', title: 'Redemptions', sub: `${all.filter(r => r.statu
     (rs.length ? search('Search by ID, user or method') + '<div class="wide">' + table(['S.No', 'ID', 'User', 'Method', 'Tokens', 'Requested on', 'Status', 'Action'], rs.map((r, i) => [
       `<span class="num">${i + 1}</span>`, `<span class="num">${r.no}</span>`, `<strong>${esc(mine('users', r.user)?.name ?? 'Deleted user')}</strong>`, R_METHOD[r.method], `<span class="num">${r.tokens.toLocaleString('en-IN')}</span>`,
       `<span class="nowrap">${fmt(r.at)}</span>`, badge(...R_STATUS[r.status]),
-      `<div class="icons">${iconLink('redemptions/detail.html', { id: r.id }, 'eye', 'View')}${r.status === 'pending' ? iconAct('approve', r.id, 'tick', 'Approve', 'good') + iconAct('reject', r.id, 'x', 'Reject') : ''}</div>`])) + '</div>' : empty('No redemptions here.')) });
-const back = () => go('redemptions/index.html', { status: st });
-onAct({ approve: b => decideRedemption(mine('redemptions', b.dataset.id), true, back), reject: b => decideRedemption(mine('redemptions', b.dataset.id), false, back) });
+      `<div class="icons">${iconLink('redemptions/detail.html', { id: r.id }, 'eye', 'View')}</div>`])) + '</div>' : empty('No redemptions here.')) });
 </script>
 </body>
 </html>

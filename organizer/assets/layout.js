@@ -55,7 +55,7 @@ const themeToggle = () => `<div class="theme-toggle"><button class="theme-btn th
 const link = (path, params, label, cls = 'btn-secondary') => `<a class="btn btn-sm ${cls}" href="${esc(url(path, params))}">${label}</a>`;
 const act = (a, label, cls = 'btn-secondary') => `<button type="button" class="btn btn-sm ${cls}" data-act="${a}">${label}</button>`;
 const iconLink = (path, params, name, label) => `<a class="icon-btn" href="${esc(url(path, params))}" title="${label}" aria-label="${esc(label)}">${icon(name)}</a>`;
-const iconAct = (a, id, name, label, cls = 'danger') => `<button type="button" class="icon-btn ${cls}" data-act="${a}" data-id="${esc(id)}" title="${label}" aria-label="${label}">${icon(name)}</button>`;
+const iconAct = (a, id, name, label) => `<button type="button" class="icon-btn danger" data-act="${a}" data-id="${esc(id)}" title="${label}" aria-label="${label}">${icon(name)}</button>`;
 const empty = t => `<div class="card empty"><p>${t}</p></div>`;
 const stat = (label, value) => `<div class="stat-card"><div class="stat-label">${label}</div><div class="stat-value num">${value}</div></div>`;
 const table = (cols, rows) => `<div class="card list"><div class="table-container"><table><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;

@@ -5,29 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>User form</title>
 <script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
-<link rel="stylesheet" href="../assets/theme.css?v=20270102134613">
-<link rel="stylesheet" href="../assets/app.css?v=20270102134613">
+<link rel="stylesheet" href="../assets/theme.css?v=20270102134738">
+<link rel="stylesheet" href="../assets/app.css?v=20270102134738">
 </head>
 <body>
-<script src="../assets/store.js?v=20270102134613"></script>
-<script src="../assets/theme.js?v=20270102134613"></script>
-<script src="../assets/layout.js?v=20270102134613"></script>
+<script src="../assets/store.js?v=20270102134738"></script>
+<script src="../assets/theme.js?v=20270102134738"></script>
+<script src="../assets/layout.js?v=20270102134738"></script>
 <script>
-const id = param('id'), u = mine('users', id);
-if (id && !u) notFound('users', 'User'); else {
-  const back = u ? url('users/detail.html', { id }) : url('users/index.html');
-  page({ tab: 'users', title: u ? 'Edit user' : 'Add user', back: [back, u ? esc(u.name) : 'Users'],
-    body: form(field('name', 'Name', u?.name, 'required maxlength="40"') + field('username', 'Username', u?.username, 'required maxlength="20" pattern="[A-Za-z0-9._]{3,20}" title="3 to 20 letters, numbers, dots or underscores" autocapitalize="none" autocomplete="off"') + field('email', 'Email', u?.email, 'type="email" required maxlength="100" autocomplete="off"') + field('ign', 'In-game name (IGN)', u?.ign, 'required maxlength="30" autocomplete="off"') + field('uid', 'Game UID', u?.uid, 'required inputmode="numeric" pattern="[0-9]{5,15}" title="5 to 15 digits"'), u ? 'Save changes' : 'Add user', back) });
-  onForm(f => {
-    const name = f.name.trim(), ign = f.ign.trim(), username = f.username.toLowerCase(), email = f.email.trim().toLowerCase(); if (!name) return toast('Enter a name'); if (!ign) return toast('Enter the in-game name');
-    if (my('users').some(x => x.username === username && x !== u)) return toast('This username is already taken');
-    if (my('users').some(x => x.email === email && x !== u)) return toast('A user with this email already exists');
-    if (my('users').some(x => x.uid === f.uid && x !== u)) return toast('A user with this UID already exists');
-    const nid = u ? id : uid();
-    if (u) Object.assign(u, { name, username, email, ign, uid: f.uid }); else db.users.push({ id: nid, org: ME, name, username, email, ign, uid: f.uid, playTokens: 0, on: true });
-    save(); go('users/detail.html', { id: nid }, u ? 'User saved' : 'User added');
-  });
-}
+// add only: an existing user's details are not edited from here
+const back = url('users/index.html');
+page({ tab: 'users', title: 'Add user', back: [back, 'Users'],
+  body: form(field('name', 'Name', '', 'required maxlength="40"') +
+    field('username', 'Username', '', 'required maxlength="20" pattern="[A-Za-z0-9._]{3,20}" title="3 to 20 letters, numbers, dots or underscores" autocapitalize="none" autocomplete="off"') +
+    field('email', 'Email', '', 'type="email" required maxlength="100" autocomplete="off"') +
+    field('ign', 'In-game name (IGN)', '', 'required maxlength="30" autocomplete="off"') +
+    field('uid', 'Game UID', '', 'required inputmode="numeric" pattern="[0-9]{5,15}" title="5 to 15 digits"'), 'Add user', back) });
+onForm(f => {
+  const name = f.name.trim(), ign = f.ign.trim(), username = f.username.toLowerCase(), email = f.email.trim().toLowerCase(), all = my('users');
+  if (!name) return toast('Enter a name');
+  if (!ign) return toast('Enter the in-game name');
+  if (all.some(x => x.username === username)) return toast('This username is already taken');
+  if (all.some(x => x.email === email)) return toast('A user with this email already exists');
+  if (all.some(x => x.uid === f.uid)) return toast('A user with this UID already exists');
+  const id = uid();
+  db.users.push({ id, org: ME, name, username, email, ign, uid: f.uid, playTokens: 0, on: true });
+  save(); go('users/detail.html', { id });
+});
 </script>
 </body>
 </html>

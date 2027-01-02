@@ -144,3 +144,4 @@ textarea.form-input{display:block;width:100%;line-height:1.6;resize:vertical}
 .check:has(input:disabled){opacity:.55;cursor:default}
 .nowrap{white-space:nowrap}
 @media(min-width:761px) and (max-width:1100px){.wide th,.wide td{padding-left:.7rem;padding-right:.7rem}}
+.icon-btn.good{color:#16a34a}

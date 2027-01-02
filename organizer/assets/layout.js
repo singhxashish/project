@@ -17,11 +17,12 @@ const I = {
   host:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 11l2 2 4-4"/>',
   tick:'<path d="M5 12l5 5 9-10"/>',
   swap:'<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>',
+  gift:'<path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9S8 9 7 7s1-4 3-3 2 5 2 5M12 9s4 0 5-2-1-4-3-3-2 5-2 5"/>',
   menu:'<path d="M3 6h18M3 12h18M3 18h18"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>'
 };
 const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${I[n]}</svg>`;
 
-const TABS = [['users', 'Users', 'users'], ['hosts', 'Hosts', 'host'], ['games', 'Games', 'pad'], ['modes', 'Modes', 'gear'], ['tournaments', 'Tournaments', 'cup'], ['transactions', 'Transactions', 'swap']];
+const TABS = [['users', 'Users', 'users'], ['hosts', 'Hosts', 'host'], ['games', 'Games', 'pad'], ['modes', 'Modes', 'gear'], ['tournaments', 'Tournaments', 'cup'], ['transactions', 'Transactions', 'swap'], ['redemptions', 'Redemptions', 'gift']];
 
 /* ---- links: always carry ?v= so a new version is never served from cache ---- */
 function url(path, params = {}) { const u = new URL(path, BASE); Object.entries({ ...params, v: VER }).forEach(([k, v]) => v && u.searchParams.set(k, v)); return u.href; }
@@ -42,7 +43,9 @@ const entriesOf = t => my('entries').filter(e => e.tour === t);
 const tokensOf = (t, e) => (e.rank > 0 ? +t.placeTokens.split(',')[e.rank - 1] || 0 : 0) + e.kills * t.killTokens;
 // everything a user has earned in completed tournaments
 const userTokens = id => my('entries').filter(e => e.users.includes(id)).reduce((n, e) => { const t = mine('tours', e.tour); return n + (t.status === 'done' ? tokensOf(t, e) : 0); }, 0);
-const amountOf = x => x.unit === 'inr' ? `₹${x.amount.toLocaleString('en-IN')}` : `+${x.amount.toLocaleString('en-IN')} tokens`;
+const amountOf = x => x.unit === 'inr' ? `₹${x.amount.toLocaleString('en-IN')}` : `${x.type === 'redeem' ? '-' : '+'}${x.amount.toLocaleString('en-IN')} tokens`;
+// earned tokens still free to redeem
+const freeTokens = id => userTokens(id) - my('redemptions').filter(r => r.user === id && r.status === 'approved').reduce((n, r) => n + r.tokens, 0);
 const hasTokens = t => !!(t.killTokens || t.placeTokens);
 const namesOf = e => e.users.map(u => esc(mine('users', u).name)).join(', ');
 
@@ -52,7 +55,7 @@ const themeToggle = () => `<div class="theme-toggle"><button class="theme-btn th
 const link = (path, params, label, cls = 'btn-secondary') => `<a class="btn btn-sm ${cls}" href="${esc(url(path, params))}">${label}</a>`;
 const act = (a, label, cls = 'btn-secondary') => `<button type="button" class="btn btn-sm ${cls}" data-act="${a}">${label}</button>`;
 const iconLink = (path, params, name, label) => `<a class="icon-btn" href="${esc(url(path, params))}" title="${label}" aria-label="${esc(label)}">${icon(name)}</a>`;
-const iconAct = (a, id, name, label) => `<button type="button" class="icon-btn danger" data-act="${a}" data-id="${esc(id)}" title="${label}" aria-label="${label}">${icon(name)}</button>`;
+const iconAct = (a, id, name, label, cls = 'danger') => `<button type="button" class="icon-btn ${cls}" data-act="${a}" data-id="${esc(id)}" title="${label}" aria-label="${label}">${icon(name)}</button>`;
 const empty = t => `<div class="card empty"><p>${t}</p></div>`;
 const stat = (label, value) => `<div class="stat-card"><div class="stat-label">${label}</div><div class="stat-value num">${value}</div></div>`;
 const table = (cols, rows) => `<div class="card list"><div class="table-container"><table><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
@@ -71,9 +74,21 @@ const onAct = map => document.addEventListener('click', e => { const b = e.targe
 
 function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
 const confirmDelete = (name, note, fn) => confirmBox(`Delete ${esc(name)}?`, note, 'Delete', 'Cancel', fn);
-function confirmBox(title, note, yes, no, fn) {
+/* organizer's decision on a redemption; `then` opens the next page */
+function decideRedemption(r, approve, then) {
+  if (r.status !== 'pending') return toast('This request is already decided');
+  const u = mine('users', r.user), name = esc(u?.name ?? 'Deleted user'), tokens = plural(r.tokens, 'token');
+  if (approve && !u) return toast('This user no longer exists');
+  if (approve && freeTokens(r.user) < r.tokens) return toast(`Not enough tokens. ${u.name} has ${freeTokens(r.user)} left.`);
+  confirmBox(approve ? `Approve ${tokens}?` : `Reject ${tokens}?`, approve ? `${tokens} will be taken from ${name}. This cannot be undone.` : `${name} keeps the tokens. This cannot be undone.`, approve ? 'Approve' : 'Reject', 'Go back', () => {
+    r.status = approve ? 'approved' : 'rejected'; r.decidedAt = new Date().toISOString();
+    if (approve) db.txns.push({ id: uid(), no: Math.max(...db.txns.map(x => x.no), 5000) + 1, org: ME, user: r.user, type: 'redeem', tour: '', amount: r.tokens, unit: 'tokens', at: r.decidedAt, status: 'done' });
+    save(); then();
+  }, approve ? 'btn-primary' : 'btn-danger');
+}
+function confirmBox(title, note, yes, no, fn, cls = 'btn-danger') {
   const d = document.getElementById('dlg');
-  d.innerHTML = `<h2>${title}</h2><p class="muted gap">${note}</p><div class="btn-row"><button class="btn btn-danger" data-yes>${yes}</button><button class="btn btn-secondary" data-no>${no}</button></div>`;
+  d.innerHTML = `<h2>${title}</h2><p class="muted gap">${note}</p><div class="btn-row"><button class="btn ${cls}" data-yes>${yes}</button><button class="btn btn-secondary" data-no>${no}</button></div>`;
   d.querySelector('[data-no]').onclick = () => d.close(); d.querySelector('[data-yes]').onclick = fn; d.showModal();
 }
 

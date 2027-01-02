@@ -16,11 +16,12 @@ const I = {
   trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/>',
   host:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 11l2 2 4-4"/>',
   tick:'<path d="M5 12l5 5 9-10"/>',
+  swap:'<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>',
   menu:'<path d="M3 6h18M3 12h18M3 18h18"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>'
 };
 const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${I[n]}</svg>`;
 
-const TABS = [['users', 'Users', 'users'], ['hosts', 'Hosts', 'host'], ['games', 'Games', 'pad'], ['modes', 'Modes', 'gear'], ['tournaments', 'Tournaments', 'cup']];
+const TABS = [['users', 'Users', 'users'], ['hosts', 'Hosts', 'host'], ['games', 'Games', 'pad'], ['modes', 'Modes', 'gear'], ['tournaments', 'Tournaments', 'cup'], ['transactions', 'Transactions', 'swap']];
 
 /* ---- links: always carry ?v= so a new version is never served from cache ---- */
 function url(path, params = {}) { const u = new URL(path, BASE); Object.entries({ ...params, v: VER }).forEach(([k, v]) => v && u.searchParams.set(k, v)); return u.href; }
@@ -41,6 +42,7 @@ const entriesOf = t => my('entries').filter(e => e.tour === t);
 const tokensOf = (t, e) => (e.rank > 0 ? +t.placeTokens.split(',')[e.rank - 1] || 0 : 0) + e.kills * t.killTokens;
 // everything a user has earned in completed tournaments
 const userTokens = id => my('entries').filter(e => e.users.includes(id)).reduce((n, e) => { const t = mine('tours', e.tour); return n + (t.status === 'done' ? tokensOf(t, e) : 0); }, 0);
+const amountOf = x => x.unit === 'inr' ? `₹${x.amount.toLocaleString('en-IN')}` : `+${x.amount.toLocaleString('en-IN')} tokens`;
 const hasTokens = t => !!(t.killTokens || t.placeTokens);
 const namesOf = e => e.users.map(u => esc(mine('users', u).name)).join(', ');
 

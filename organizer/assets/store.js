@@ -16,10 +16,14 @@ function seed() {
   const users = Array.from({ length: 8 }, (_, i) => ({ id: 'u' + (i + 1), org, name: 'Demo User ' + (i + 1), username: 'demouser' + (i + 1), email: `user${i + 1}@example.com`, ign: 'DEMO_IGN_' + (i + 1), uid: '10000000' + (i + 1), playTokens: [100, 50, 20, 0, 75, 0, 10, 0][i], on: i !== 7 }));
   const hosts = [1, 2, 3].map(n => ({ id: 'h' + n, org, name: 'Demo Host ' + n, email: `host${n}@example.com`, games: n === 2 ? ['g1'] : [], modes: [['m1', 'm2'], [], ['m1']][n - 1], // games = full access, modes = only these
     on: n !== 3 }));
+  // records of money and tokens; unit: 'inr' or 'tokens'
+  const x = (n, user, type, tour, amount, unit, h, status) => ({ id: 'x' + n, no: 5000 + n, org, user, type, tour, amount, unit, at: at(h), status });
+  const txns = [x(1, 'u1', 'play', '', 100, 'tokens', -96, 'done'), x(2, 'u2', 'play', '', 50, 'tokens', -90, 'done'), x(3, 'u2', 'earned', 't3', 19, 'tokens', -46, 'done'), x(4, 'u1', 'earned', 't3', 18, 'tokens', -46, 'done'),
+    x(5, 'u4', 'earned', 't3', 12, 'tokens', -46, 'done'), x(6, 'u5', 'fee', 't1', 50, 'inr', -6, 'failed'), x(7, 'u1', 'fee', 't1', 50, 'inr', -5, 'done'), x(8, 'u3', 'fee', 't1', 50, 'inr', -2, 'pending')];
   const t = (id, name, mode, h, status, room = '', key = '') => ({ id, org, name, game: g, mode: mode.id, map: 'Bermuda', slots: 48 / mode.size, start: at(h), status, room, key, stream: '', fee: 0, killTokens: 1, placeTokens: PLACE_TOKENS });
   let n = 0;
   const e = (tour, team, users, rank = 0, kills = 0) => ({ id: 'e' + ++n, org, tour, team, users, rank, kills });
-  return { orgs: [{ id: org, name: 'Demo Org', owner: 'Demo Organizer' }], ...s, users, hosts,
+  return { orgs: [{ id: org, name: 'Demo Org', owner: 'Demo Organizer' }], ...s, users, hosts, txns,
     tours: [t('t1', 'Weekend Duo Cup', duo, 20, 'open'), t('t2', 'Solo Rush', solo, 1, 'live', '55512345', '4821'), t('t3', 'Season Opener', solo, -48, 'done', '55498761', '7305'), t('t4', 'Night Squad Cup', s.modes[2], -72, 'cancelled')],
     entries: [e('t1', 'Team One', ['u1', 'u2']), e('t2', '', ['u1']), e('t2', '', ['u3']), e('t3', '', ['u2'], 1, 7), e('t3', '', ['u1'], 2, 9), e('t3', '', ['u4'], 3, 4)] };
 }
@@ -45,4 +49,6 @@ db.tours.filter(t => t.mode === 'm4').forEach(t => { t.killTokens = 0; });
 const byId = (list, id) => db[list].find(x => x.id === id);
 const fmt = iso => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const T_STATUS = { open: ['Upcoming', 'blue'], live: ['Ongoing', 'green'], done: ['Completed', 'orange'], cancelled: ['Cancelled', 'red'] };
+const X_STATUS = { pending: ['Pending', 'orange'], done: ['Completed', 'green'], failed: ['Failed', 'red'] };
+const X_TYPE = { fee: 'Registration fee', earned: 'Tokens earned', play: 'Play tokens added' };
 const badge = (t, c) => `<span class="badge badge-${c}">${t}</span>`;

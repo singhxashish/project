@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transactions</title>
+<script>try{if(localStorage.getItem('daynight-theme')==='carbon')document.documentElement.classList.add('carbon')}catch(e){}</script>
+<link rel="stylesheet" href="../assets/theme.css?v=20270102141444">
+<link rel="stylesheet" href="../assets/app.css?v=20270102141444">
+</head>
+<body>
+<script src="../assets/store.js?v=20270102141444"></script>
+<script src="../assets/theme.js?v=20270102141444"></script>
+<script src="../assets/layout.js?v=20270102141444"></script>
+<script>
+// read only: money and token records are never edited or deleted here
+const st = X_STATUS[param('status')] ? param('status') : '', all = my('txns'), xs = all.filter(x => !st || x.status === st).sort((a, b) => b.at.localeCompare(a.at) || b.no - a.no);
+page({ tab: 'transactions', title: 'Transactions', sub: plural(all.length, 'transaction'),
+  body: filters([['transactions/index.html', {}, 'All', !st], ...Object.entries(X_STATUS).map(([k, [l]]) => ['transactions/index.html', { status: k }, l, k === st])]) +
+    (xs.length ? search('Search by ID, user, type or tournament') + '<div class="wide">' + table(['S.No', 'ID', 'User', 'Type', 'Amount', 'Date', 'Status', 'Action'], xs.map((x, i) => [
+      `<span class="num">${i + 1}</span>`, `<span class="num">${x.no}</span>`, `<strong>${esc(mine('users', x.user)?.name ?? 'Deleted user')}</strong>`,
+      `${X_TYPE[x.type]}${x.tour ? `<br><span class="muted">${esc(mine('tours', x.tour)?.name ?? 'Deleted tournament')}</span>` : ''}`,
+      `<span class="num nowrap">${amountOf(x)}</span>`, `<span class="nowrap">${fmt(x.at)}</span>`, badge(...X_STATUS[x.status]),
+      `<div class="icons">${iconLink('transactions/detail.html', { id: x.id }, 'eye', 'View')}</div>`])) + '</div>' : empty('No transactions here.')) });
+</script>
+</body>
+</html>
